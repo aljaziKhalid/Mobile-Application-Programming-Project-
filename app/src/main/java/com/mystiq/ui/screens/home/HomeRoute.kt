@@ -1,3 +1,4 @@
+
 package com.mystiq.ui.screens.home
 
 import androidx.compose.runtime.Composable
@@ -11,6 +12,10 @@ fun HomeRoute(
     onArchiveClick: () -> Unit,
     onCameraClick: () -> Unit,
     onProfileClick: () -> Unit,
+    onHomeClick: () -> Unit = {},
+    onAddClick: () -> Unit = onCameraClick,
+    onOutfitsClick: () -> Unit = {},
+    onWishlistClick: () -> Unit = {},
     viewModel: HomeViewModel = viewModel()
 ) {
     val uiState = viewModel.uiState.collectAsStateWithLifecycle()
@@ -21,6 +26,11 @@ fun HomeRoute(
         onVaultClick = onVaultClick,
         onArchiveClick = onArchiveClick,
         onCameraClick = onCameraClick,
-        onProfileClick = onProfileClick
+        onProfileClick = onProfileClick,
+        onHomeClick = onHomeClick,
+        onAddClick = onAddClick,
+        onOutfitsClick = onOutfitsClick,
+        onRetryClick = viewModel::loadRecentOutfits,
+        onWishlistClick = onWishlistClick
     )
 }
