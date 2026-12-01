@@ -156,7 +156,7 @@ fun SignInScreen(
                             }
                         ) {
                             Text(
-                                text = if (passwordVisible) "🙈 Hide" else "👀 Show",
+                                text = if (passwordVisible) " Hide" else " Show",
                                 color = colors.primary,
                                 fontWeight = FontWeight.SemiBold
                             )
