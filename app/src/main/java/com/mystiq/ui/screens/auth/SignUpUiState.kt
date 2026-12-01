@@ -11,5 +11,6 @@ data class SignUpUiState(
     val confirmPasswordVisible: Boolean = false,
     val isSignUpEnabled: Boolean = false,
     val isLoading: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val isSignUpSuccessful: Boolean = false
 )

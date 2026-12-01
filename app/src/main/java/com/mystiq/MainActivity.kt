@@ -6,10 +6,16 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.*
+import androidx.lifecycle.viewmodel.compose.viewModel
 
+import com.mystiq.data.local.DatabaseProvider
+import com.mystiq.data.repository.UserRepository
 import com.mystiq.ui.screens.WareTracker.WearTrackerRoute
+import com.mystiq.ui.screens.auth.AuthViewModelFactory
 import com.mystiq.ui.screens.auth.SignInScreen
+import com.mystiq.ui.screens.auth.SignInViewModel
 import com.mystiq.ui.screens.auth.SignUpRoute
+import com.mystiq.ui.screens.auth.SignUpViewModel
 import com.mystiq.ui.screens.home.HomeRoute
 import com.mystiq.ui.screens.closet.ClosetRoute
 import com.example.mystic.outfit.OutfitRoute
@@ -40,20 +46,49 @@ class MainActivity : ComponentActivity() {
                     mutableStateOf("home")
                 }
 
-                var username by remember {
-                    mutableStateOf("")
-                }
-
-                var password by remember {
-                    mutableStateOf("")
-                }
-
                 var selectedGender by remember {
                     mutableStateOf<String?>(null)
                 }
 
                 var selectedBodyShape by remember {
                     mutableStateOf<String?>(null)
+                }
+
+                // Initialize Room Database
+                val database = remember {
+                    DatabaseProvider.getDatabase(applicationContext)
+                }
+
+                // Initialize User Repository
+                val userRepository = remember(database) {
+                    UserRepository(
+                        database = database,
+                        userDao = database.userDao(),
+                        userProfileDao = database.userProfileDao()
+                    )
+                }
+
+                // Initialize Authentication ViewModel Factory
+                val authViewModelFactory = remember(userRepository) {
+                    AuthViewModelFactory(userRepository)
+                }
+
+                // Create Authentication ViewModels
+                val signInViewModel: SignInViewModel = viewModel(
+                    factory = authViewModelFactory
+                )
+
+                val signUpViewModel: SignUpViewModel = viewModel(
+                    factory = authViewModelFactory
+                )
+
+                val signInUiState by signInViewModel.uiState.collectAsState()
+
+                // Navigate only after successful login
+                LaunchedEffect(signInUiState.isLoginSuccessful) {
+                    if (signInUiState.isLoginSuccessful) {
+                        currentScreen = "onboarding"
+                    }
                 }
 
                 fun openOutfits() {
@@ -65,24 +100,18 @@ class MainActivity : ComponentActivity() {
 
                     "signin" -> {
                         SignInScreen(
-                            username = username,
-                            password = password,
-                            onUsernameChange = {
-                                username = it
-                            },
-                            onPasswordChange = {
-                                password = it
-                            },
+                            email = signInUiState.email,
+                            password = signInUiState.password,
+                            onEmailChange = signInViewModel::onEmailChange,
+                            onPasswordChange = signInViewModel::onPasswordChange,
                             onForgotPasswordClick = {},
                             onSignInClick = {
-                                currentScreen = "onboarding"
+                                signInViewModel.signIn()
                             },
                             onSignUpClick = {
                                 currentScreen = "signup"
                             },
-                            isSignInEnabled =
-                                username.isNotBlank() &&
-                                        password.isNotBlank()
+                            isSignInEnabled = signInUiState.isSignInEnabled
                         )
                     }
 
@@ -93,7 +122,8 @@ class MainActivity : ComponentActivity() {
                             },
                             onSignUpSuccess = {
                                 currentScreen = "signin"
-                            }
+                            },
+                            signUpViewModel = signUpViewModel
                         )
                     }
 
@@ -236,10 +266,14 @@ class MainActivity : ComponentActivity() {
                     "profile" -> {
                         ProfileRoute(
                             onLogoutClick = {
-                                username = ""
-                                password = ""
+                                signInViewModel.onEmailChange("")
+                                signInViewModel.onPasswordChange("")
+                                signInViewModel.setError(null)
+                                signInViewModel.resetLoginSuccess()
+
                                 selectedGender = null
                                 selectedBodyShape = null
+
                                 currentScreen = "signin"
                             },
                             onClosetClick = {

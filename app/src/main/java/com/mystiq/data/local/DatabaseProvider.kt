@@ -11,11 +11,14 @@ object DatabaseProvider {
 
     fun getDatabase(context: Context): MystiqDatabase {
         return INSTANCE ?: synchronized(this) {
+
             val instance = Room.databaseBuilder(
                 context.applicationContext,
                 MystiqDatabase::class.java,
                 "mystiq_database"
-            ).build()
+            )
+                .fallbackToDestructiveMigration()
+                .build()
 
             INSTANCE = instance
             instance

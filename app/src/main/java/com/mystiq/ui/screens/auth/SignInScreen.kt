@@ -35,9 +35,9 @@ private val DarkPurple = Color(0xFF382D38)
 
 @Composable
 fun SignInScreen(
-    username: String,
+    email: String,
     password: String,
-    onUsernameChange: (String) -> Unit,
+    onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onForgotPasswordClick: () -> Unit,
     onSignInClick: () -> Unit,
@@ -96,22 +96,21 @@ fun SignInScreen(
 
                 Spacer(modifier = Modifier.height(36.dp))
 
-                // Username Field
+                // Email Field
                 OutlinedTextField(
-                    value = username,
-                    onValueChange = onUsernameChange,
+                    value = email,
+                    onValueChange = onEmailChange,
                     label = {
-                        Text("Username")
+                        Text("Email")
                     },
                     placeholder = {
-                        Text("Enter your username")
+                        Text("Enter your email")
                     },
-
                     singleLine = true,
                     shape = ControlShape,
                     colors = fieldColors,
                     keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Text,
+                        keyboardType = KeyboardType.Email,
                         imeAction = ImeAction.Next
                     ),
                     modifier = Modifier.fillMaxWidth()
@@ -129,7 +128,6 @@ fun SignInScreen(
                     placeholder = {
                         Text("Enter your password")
                     },
-
                     singleLine = true,
                     shape = ControlShape,
                     colors = fieldColors,
@@ -285,8 +283,6 @@ private fun BrandHeader() {
                     color = colors.onPrimaryContainer
                 )
             }
-
-
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -301,7 +297,6 @@ private fun BrandHeader() {
     }
 }
 
-// Updated Field Colors
 @Composable
 private fun signInFieldColors(): TextFieldColors {
     val colors = MaterialTheme.colorScheme
@@ -341,9 +336,9 @@ private fun signInFieldColors(): TextFieldColors {
 private fun SignInScreenPreview() {
     Mystiq_FinalTheme {
         SignInScreen(
-            username = "",
+            email = "",
             password = "",
-            onUsernameChange = {},
+            onEmailChange = {},
             onPasswordChange = {},
             onForgotPasswordClick = {},
             onSignInClick = {},
@@ -361,9 +356,9 @@ private fun SignInScreenPreview() {
 private fun SignInScreenDarkPreview() {
     Mystiq_FinalTheme {
         SignInScreen(
-            username = "sara",
+            email = "sara@example.com",
             password = "secret123",
-            onUsernameChange = {},
+            onEmailChange = {},
             onPasswordChange = {},
             onForgotPasswordClick = {},
             onSignInClick = {},

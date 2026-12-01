@@ -1,3 +1,4 @@
+
 package com.mystiq.data.local.entity
 
 import androidx.room.Entity
@@ -9,13 +10,11 @@ import androidx.room.PrimaryKey
     indices = [Index(value = ["email"], unique = true)]
 )
 data class UserEntity(
-
     @PrimaryKey(autoGenerate = true)
     val userId: Long = 0,
-
     val username: String,
-
     val email: String,
-
+    val passwordHash: String,
+    val passwordSalt: String,
     val createdAt: Long = System.currentTimeMillis()
 )
