@@ -1,44 +1,36 @@
+
 package com.mystiq.ui.screens.profile
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.outlined.AccessibilityNew
+import androidx.compose.material.icons.outlined.Checkroom
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mystiq.ui.components.MystiqBottomBar
 
-private val CardShape = RoundedCornerShape(20.dp)
+private val CardShape = RoundedCornerShape(22.dp)
+private val DarkPurple = Color(0xFF382D38)
 
+@Suppress("UNUSED_PARAMETER")
 @Composable
 fun ProfileScreen(
     uiState: ProfileUiState,
@@ -81,7 +73,7 @@ fun ProfileScreen(
             Text(
                 text = "My Profile",
                 style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
                 color = colors.onBackground
             )
 
@@ -93,24 +85,38 @@ fun ProfileScreen(
                 onEditProfileClick = onEditProfileClick
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(28.dp))
 
             ClosetCard(
                 subtitle = "${uiState.closetItemsCount} Items",
                 onClick = onClosetClick
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(28.dp))
+
+            Text(
+                text = "ACCOUNT & STYLE",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 6.dp, bottom = 10.dp),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = DarkPurple
+            )
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = CardShape,
                 colors = CardDefaults.cardColors(
-                    containerColor = colors.surfaceVariant.copy(alpha = 0.5f)
+                    containerColor = colors.surfaceVariant
+                ),
+                elevation = CardDefaults.cardElevation(
+                    defaultElevation = 1.dp
                 )
             ) {
 
                 ProfileOptionRow(
+                    icon = Icons.Outlined.FavoriteBorder,
                     title = "My Wishlist",
                     subtitle = "Pieces you want to buy",
                     onClick = onWishlistClick
@@ -119,6 +125,7 @@ fun ProfileScreen(
                 OptionDivider()
 
                 ProfileOptionRow(
+                    icon = Icons.Outlined.AccessibilityNew,
                     title = "Body Shape",
                     subtitle = uiState.bodyShape,
                     onClick = onBodyShapeClick
@@ -127,17 +134,10 @@ fun ProfileScreen(
                 OptionDivider()
 
                 ProfileOptionRow(
+                    icon = Icons.Outlined.Settings,
                     title = "Settings",
                     subtitle = "Manage your account",
                     onClick = onSettingsClick
-                )
-
-                OptionDivider()
-
-                ProfileOptionRow(
-                    title = "Preferences",
-                    subtitle = "Customize your style",
-                    onClick = onPreferencesClick
                 )
             }
 
@@ -155,7 +155,7 @@ fun ProfileScreen(
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .height(54.dp)
             ) {
                 Text(
                     text = "Log Out",
@@ -163,6 +163,8 @@ fun ProfileScreen(
                     fontWeight = FontWeight.SemiBold
                 )
             }
+
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }
@@ -181,16 +183,16 @@ private fun ProfileHeader(
 
         Box(
             modifier = Modifier
-                .size(104.dp)
+                .size(112.dp)
                 .border(
-                    2.dp,
-                    colors.primary.copy(alpha = 0.25f),
-                    CircleShape
+                    width = 3.dp,
+                    color = colors.tertiaryContainer,
+                    shape = CircleShape
                 )
-                .padding(6.dp)
+                .padding(7.dp)
                 .background(
-                    colors.primaryContainer,
-                    CircleShape
+                    color = colors.tertiaryContainer,
+                    shape = CircleShape
                 ),
             contentAlignment = Alignment.Center
         ) {
@@ -198,18 +200,20 @@ private fun ProfileHeader(
                 text = username.firstOrNull()?.uppercase() ?: "M",
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,
-                color = colors.onPrimaryContainer
+                color = colors.onTertiaryContainer
             )
         }
 
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         Text(
             text = username,
             style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Bold,
             color = colors.onBackground
         )
+
+        Spacer(modifier = Modifier.height(4.dp))
 
         Text(
             text = email,
@@ -217,15 +221,31 @@ private fun ProfileHeader(
             color = colors.onSurfaceVariant
         )
 
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
-        TextButton(
-            onClick = onEditProfileClick
+        FilledTonalButton(
+            onClick = onEditProfileClick,
+            shape = RoundedCornerShape(50.dp),
+            colors = ButtonDefaults.filledTonalButtonColors(
+                containerColor = colors.tertiaryContainer,
+                contentColor = colors.onTertiaryContainer
+            ),
+            contentPadding = PaddingValues(
+                horizontal = 20.dp,
+                vertical = 8.dp
+            )
         ) {
+            Icon(
+                imageVector = Icons.Outlined.Edit,
+                contentDescription = null,
+                modifier = Modifier.size(17.dp)
+            )
+
+            Spacer(modifier = Modifier.width(8.dp))
+
             Text(
                 text = "Edit Profile",
-                style = MaterialTheme.typography.labelLarge,
-                color = colors.primary
+                fontWeight = FontWeight.SemiBold
             )
         }
     }
@@ -243,7 +263,10 @@ private fun ClosetCard(
         modifier = Modifier.fillMaxWidth(),
         shape = CardShape,
         colors = CardDefaults.cardColors(
-            containerColor = colors.primaryContainer
+            containerColor = colors.primary
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 3.dp
         )
     ) {
         Row(
@@ -251,10 +274,17 @@ private fun ClosetCard(
                 .fillMaxWidth()
                 .padding(
                     horizontal = 20.dp,
-                    vertical = 22.dp
+                    vertical = 20.dp
                 ),
             verticalAlignment = Alignment.CenterVertically
         ) {
+
+            IconBadge(
+                icon = Icons.Outlined.Checkroom,
+                size = 50.dp
+            )
+
+            Spacer(modifier = Modifier.width(16.dp))
 
             Column(
                 modifier = Modifier.weight(1f)
@@ -262,24 +292,29 @@ private fun ClosetCard(
                 Text(
                     text = "My Closet",
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = colors.onPrimaryContainer
+                    fontWeight = FontWeight.Bold,
+                    color = colors.onPrimary
                 )
 
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onPrimaryContainer.copy(alpha = 0.8f)
+                    color = colors.onPrimary.copy(alpha = 0.85f)
                 )
             }
 
-            Chevron(tint = colors.onPrimaryContainer)
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = colors.onPrimary
+            )
         }
     }
 }
 
 @Composable
 private fun ProfileOptionRow(
+    icon: ImageVector,
     title: String,
     subtitle: String,
     onClick: () -> Unit
@@ -291,11 +326,18 @@ private fun ProfileOptionRow(
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(
-                horizontal = 20.dp,
-                vertical = 16.dp
+                horizontal = 18.dp,
+                vertical = 15.dp
             ),
         verticalAlignment = Alignment.CenterVertically
     ) {
+
+        IconBadge(
+            icon = icon,
+            size = 44.dp
+        )
+
+        Spacer(modifier = Modifier.width(14.dp))
 
         Column(
             modifier = Modifier.weight(1f)
@@ -303,8 +345,11 @@ private fun ProfileOptionRow(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                color = colors.onSurface
+                fontWeight = FontWeight.SemiBold,
+                color = DarkPurple
             )
+
+            Spacer(modifier = Modifier.height(3.dp))
 
             Text(
                 text = subtitle,
@@ -313,23 +358,48 @@ private fun ProfileOptionRow(
             )
         }
 
-        Chevron(tint = colors.primary)
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = colors.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun IconBadge(
+    icon: ImageVector,
+    size: androidx.compose.ui.unit.Dp
+) {
+    val colors = MaterialTheme.colorScheme
+
+    Box(
+        modifier = Modifier
+            .size(size)
+            .background(
+                color = colors.tertiaryContainer,
+                shape = CircleShape
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = colors.onTertiaryContainer,
+            modifier = Modifier.size(size * 0.5f)
+        )
     }
 }
 
 @Composable
 private fun OptionDivider() {
     HorizontalDivider(
-        modifier = Modifier.padding(horizontal = 20.dp),
-        color = MaterialTheme.colorScheme.outlineVariant
-    )
-}
-
-@Composable
-private fun Chevron(tint: Color) {
-    Icon(
-        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-        contentDescription = null,
-        tint = tint
+        modifier = Modifier.padding(
+            start = 76.dp,
+            end = 18.dp
+        ),
+        color = MaterialTheme.colorScheme.outlineVariant.copy(
+            alpha = 0.6f
+        )
     )
 }
