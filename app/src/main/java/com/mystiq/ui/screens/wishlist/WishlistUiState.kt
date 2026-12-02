@@ -9,5 +9,7 @@ data class WishlistItemUi(
 
 data class WishlistUiState(
     val isLoading: Boolean = true,
-    val items: List<WishlistItemUi> = emptyList()
+    val items: List<WishlistItemUi> = emptyList(),
+    val showAddDialog: Boolean = false,
+    val errorMessage: String? = null
 )
