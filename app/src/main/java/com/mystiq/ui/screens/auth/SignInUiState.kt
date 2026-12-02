@@ -8,5 +8,6 @@ data class SignInUiState(
     val isSignInEnabled: Boolean = false,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
-    val isLoginSuccessful: Boolean = false
+    val isLoginSuccessful: Boolean = false,
+    val userId: Long? = null
 )

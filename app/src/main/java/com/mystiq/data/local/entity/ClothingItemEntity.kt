@@ -25,5 +25,6 @@ data class ClothingItemEntity(
     val categoryId: Int,
     val color: String,
     val imageUri: String,
+    val brand: String = "",
     val isArchived: Boolean = false
 )

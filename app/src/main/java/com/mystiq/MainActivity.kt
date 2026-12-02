@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.*
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.mystiq.ui.screens.tagging.TaggingRoute
 
 import com.mystiq.data.local.DatabaseProvider
 import com.mystiq.data.repository.UserRepository
@@ -54,6 +55,15 @@ class MainActivity : ComponentActivity() {
                     mutableStateOf<String?>(null)
                 }
 
+                var selectedImageUri by remember {
+                    mutableStateOf<String?>(null)
+                }
+
+                var currentUserId by remember {
+                    mutableStateOf<Long?>(null)
+                }
+
+
                 // Initialize Room Database
                 val database = remember {
                     DatabaseProvider.getDatabase(applicationContext)
@@ -85,11 +95,19 @@ class MainActivity : ComponentActivity() {
                 val signInUiState by signInViewModel.uiState.collectAsState()
 
                 // Navigate only after successful login
-                LaunchedEffect(signInUiState.isLoginSuccessful) {
-                    if (signInUiState.isLoginSuccessful) {
+
+                LaunchedEffect(
+                    signInUiState.isLoginSuccessful,
+                    signInUiState.userId
+                ) {
+                    if (signInUiState.isLoginSuccessful &&
+                        signInUiState.userId != null
+                    ) {
+                        currentUserId = signInUiState.userId
                         currentScreen = "onboarding"
                     }
                 }
+
 
                 fun openOutfits() {
                     previousScreen = currentScreen
@@ -253,15 +271,79 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
+
+
                     "camera" -> {
                         CameraRoute(
                             onBackClick = {
                                 currentScreen = "home"
                             },
-                            onImageReady = {},
-                            onCaptureClick = {}
+                            onImageReady = { uri ->
+                                selectedImageUri = uri
+                                currentScreen = "tagging"
+                            },
+                            onCaptureClick = {
+                                // Camera capture will be implemented next
+                            },
+                            onHomeClick = {
+                                currentScreen = "home"
+                            },
+                            onClosetClick = {
+                                currentScreen = "closet"
+                            },
+                            onAddClick = {
+                                // Already on the Add/Camera screen
+                            },
+                            onOutfitsClick = {
+                                openOutfits()
+                            },
+                            onProfileClick = {
+                                currentScreen = "profile"
+                            }
                         )
                     }
+
+
+
+                    "tagging" -> {
+                        val userId = currentUserId
+
+                        if (userId != null) {
+                            TaggingRoute(
+                                imageUri = selectedImageUri,
+                                userId = userId,
+                                onBackClick = {
+                                    currentScreen = "camera"
+                                },
+                                onAddItemClick = {
+                                    selectedImageUri = null
+                                    currentScreen = "closet"
+                                },
+                                onHomeClick = {
+                                    currentScreen = "home"
+                                },
+                                onClosetClick = {
+                                    currentScreen = "closet"
+                                },
+                                onAddClick = {
+                                    currentScreen = "camera"
+                                },
+                                onOutfitsClick = {
+                                    openOutfits()
+                                },
+                                onProfileClick = {
+                                    currentScreen = "profile"
+                                }
+                            )
+                        } else {
+                            LaunchedEffect(Unit) {
+                                currentScreen = "signin"
+                            }
+                        }
+                    }
+
+
+
 
                     "profile" -> {
                         ProfileRoute(
@@ -270,6 +352,10 @@ class MainActivity : ComponentActivity() {
                                 signInViewModel.onPasswordChange("")
                                 signInViewModel.setError(null)
                                 signInViewModel.resetLoginSuccess()
+
+                                currentUserId = null
+                                selectedImageUri = null
+
 
                                 selectedGender = null
                                 selectedBodyShape = null

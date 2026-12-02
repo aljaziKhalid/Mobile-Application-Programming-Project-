@@ -32,7 +32,9 @@ class SignInViewModel(
     }
     fun resetLoginSuccess() {
         _uiState.update {
-            it.copy(isLoginSuccessful = false)
+            it.copy(isLoginSuccessful = false,
+                    userId = null
+            )
         }
     }
 
@@ -64,7 +66,8 @@ class SignInViewModel(
                 it.copy(
                     isLoading = true,
                     errorMessage = null,
-                    isLoginSuccessful = false
+                    isLoginSuccessful = false,
+                    userId = null
                 )
             }
 
@@ -79,6 +82,7 @@ class SignInViewModel(
                         it.copy(
                             isLoading = false,
                             isLoginSuccessful = true,
+                            userId = user.userId,
                             errorMessage = null
                         )
                     }
