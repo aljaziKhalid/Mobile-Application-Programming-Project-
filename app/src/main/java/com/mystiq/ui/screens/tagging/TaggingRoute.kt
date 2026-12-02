@@ -44,9 +44,12 @@ fun TaggingRoute(
         TaggingViewModelFactory(repository)
     }
 
+
     val viewModel: TaggingViewModel = viewModel(
+        key = "tagging_${imageUri}",
         factory = factory
     )
+
 
     val uiState by viewModel.uiState
         .collectAsStateWithLifecycle()
