@@ -5,10 +5,11 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
+@Suppress("UNUSED_PARAMETER")
 @Composable
 fun WishlistRoute(
     onBackClick: () -> Unit,
-    onAddClick: () -> Unit,
+    onAddClick: () -> Unit,          // kept for MainActivity; "Add to wishlist" now opens a dialog
     onItemClick: (Long) -> Unit,
     viewModel: WishlistViewModel = viewModel()
 ) {
@@ -17,8 +18,10 @@ fun WishlistRoute(
     WishlistScreen(
         uiState = uiState,
         onBackClick = onBackClick,
-        onAddClick = onAddClick,
+        onAddClick = viewModel::onAddClick,
         onItemClick = onItemClick,
-        onRemoveClick = viewModel::onRemoveClick
+        onRemoveClick = viewModel::onRemoveClick,
+        onAddDialogDismiss = viewModel::onAddDialogDismiss,
+        onAddDialogSave = viewModel::onAddDialogSave
     )
 }

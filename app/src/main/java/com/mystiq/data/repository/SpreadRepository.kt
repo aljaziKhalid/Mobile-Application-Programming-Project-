@@ -6,7 +6,6 @@ import com.mystiq.data.local.dao.ColorCountStat
 import com.mystiq.data.local.dao.WearLogDao
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 
 data class SpreadData(
     val categories: List<CategoryCountStat>,
@@ -16,7 +15,6 @@ data class SpreadData(
 class SpreadRepository(
     private val wearLogDao: WearLogDao
 ) {
-
     fun observeSpreadData(): Flow<SpreadData> {
         return combine(
             wearLogDao.observeCategoryCounts(),

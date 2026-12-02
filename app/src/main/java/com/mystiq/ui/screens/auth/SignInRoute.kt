@@ -16,20 +16,25 @@ fun SignInRoute(
     val uiState by signInViewModel.uiState.collectAsState()
 
     SignInScreen(
-        username = uiState.username,
+        email = uiState.email,
         password = uiState.password,
-        onUsernameChange = {
-            signInViewModel.onUsernameChange(it)
+
+        onEmailChange = { value ->
+            signInViewModel.onEmailChange(value)
         },
-        onPasswordChange = {
-            signInViewModel.onPasswordChange(it)
+
+        onPasswordChange = { value ->
+            signInViewModel.onPasswordChange(value)
         },
+
         onForgotPasswordClick = onForgotPasswordClick,
+
         onSignInClick = {
             onSignInSuccess()
         },
+
         onSignUpClick = onSignUpClick,
+
         isSignInEnabled = uiState.isSignInEnabled
     )
 }
-

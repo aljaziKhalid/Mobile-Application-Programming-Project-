@@ -24,13 +24,20 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.Checkroom
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,6 +46,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.mystiq.ui.components.ErrorState
 import com.mystiq.ui.components.LoadingState
 import com.mystiq.ui.components.WishlistEmptyState
 import com.mystiq.ui.theme.MystiqBackground
@@ -53,9 +61,15 @@ fun WishlistScreen(
     onAddClick: () -> Unit,
     onItemClick: (Long) -> Unit,
     onRemoveClick: (Long) -> Unit,
+    onAddDialogDismiss: () -> Unit = {},
+    onAddDialogSave: (name: String, category: String) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
+
+    if (uiState.showAddDialog) {
+        AddWishDialog(onDismiss = onAddDialogDismiss, onSave = onAddDialogSave)
+    }
 
     Column(
         modifier = modifier
@@ -109,6 +123,10 @@ fun WishlistScreen(
         ) {
             when {
                 uiState.isLoading -> LoadingState()
+                uiState.errorMessage != null -> ErrorState(
+                    message = uiState.errorMessage,
+                    onRetryClick = onBackClick
+                )
                 uiState.items.isEmpty() -> WishlistEmptyState()
                 else -> LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
@@ -196,6 +214,46 @@ private fun WishlistCard(
             }
         }
     }
+}
+
+/** Small form to add a wish: name (required) + category. */
+@Composable
+private fun AddWishDialog(
+    onDismiss: () -> Unit,
+    onSave: (name: String, category: String) -> Unit
+) {
+    var name by rememberSaveable { mutableStateOf("") }
+    var category by rememberSaveable { mutableStateOf("") }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Add to wishlist") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("Item name") },
+                    singleLine = true
+                )
+                OutlinedTextField(
+                    value = category,
+                    onValueChange = { category = it },
+                    label = { Text("Category (e.g. Shoes)") },
+                    singleLine = true
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onSave(name, category) },
+                enabled = name.isNotBlank()
+            ) { Text("Save") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        }
+    )
 }
 
 @Preview(showBackground = true, heightDp = 800)

@@ -69,9 +69,9 @@ fun UserInfoScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val colors = MaterialTheme.colorScheme
 
-    LaunchedEffect(uiState.isSaved) {
-        if (uiState.isSaved) {
-            snackbarHostState.showSnackbar("Changes saved")
+    LaunchedEffect(uiState.message) {
+        uiState.message?.let {
+            snackbarHostState.showSnackbar(it)
             onSavedMessageShown()
         }
     }
@@ -83,6 +83,17 @@ fun UserInfoScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0), // the main Scaffold (with bottom bar) handles insets
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
+        if (uiState.isLoading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = colors.onBackground)
+            }
+            return@Scaffold
+        }
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -354,6 +365,7 @@ private fun UserInfoScreenPreview() {
     Mystiq_FinalTheme {
         UserInfoScreen(
             uiState = UserInfoUiState(
+                isLoading = false,
                 name = "Sara",
                 email = "sara@example.com",
                 bodyShape = BodyShape.PEAR
@@ -375,6 +387,7 @@ private fun UserInfoScreenErrorPreview() {
     Mystiq_FinalTheme {
         UserInfoScreen(
             uiState = UserInfoUiState(
+                isLoading = false,
                 email = "sara@",
                 nameError = "Name is required",
                 emailError = "Enter a valid email"

@@ -1,3 +1,4 @@
+
 package com.mystiq.data.local.dao
 
 import androidx.room.Dao
@@ -14,7 +15,7 @@ interface UserProfileDao {
     @Query("SELECT * FROM user_profiles WHERE userId = :userId LIMIT 1")
     fun getProfileByUserId(userId: Long): Flow<UserProfileEntity?>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertProfile(profile: UserProfileEntity)
 
     @Update

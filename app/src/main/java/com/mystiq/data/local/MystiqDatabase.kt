@@ -38,7 +38,7 @@ import com.mystiq.data.local.entity.WishlistItemEntity
         WishlistItemEntity::class,
         WearLogEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class MystiqDatabase : RoomDatabase() {

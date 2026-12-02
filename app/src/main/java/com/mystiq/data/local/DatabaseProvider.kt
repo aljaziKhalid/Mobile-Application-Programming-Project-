@@ -1,4 +1,3 @@
-
 package com.mystiq.data.local
 
 import android.content.Context
@@ -11,14 +10,16 @@ object DatabaseProvider {
 
     fun getDatabase(context: Context): MystiqDatabase {
         return INSTANCE ?: synchronized(this) {
-            val instance = Room.databaseBuilder(
+            INSTANCE ?: Room.databaseBuilder(
                 context.applicationContext,
                 MystiqDatabase::class.java,
                 "mystiq_database"
-            ).build()
-
-            INSTANCE = instance
-            instance
+            )
+                // The database version changes while the team adds tables;
+                // during development, rebuild it instead of crashing.
+                .fallbackToDestructiveMigration()
+                .build()
+                .also { INSTANCE = it }
         }
     }
 }
