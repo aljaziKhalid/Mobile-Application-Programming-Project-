@@ -1,3 +1,4 @@
+
 package com.mystiq.data.local.dao
 
 import androidx.room.Dao
@@ -36,9 +37,9 @@ interface WearLogDao {
     @Query("DELETE FROM wear_logs WHERE wearLogId = :wearLogId")
     suspend fun deleteWearLogById(wearLogId: Int)
 
-    @Query(
-        """
-        SELECT 
+    // Wear Tracker: observe the current user's clothing items
+    @Query("""
+        SELECT
             c.id AS clothingItemId,
             c.name AS name,
             c.color AS color,
@@ -47,17 +48,21 @@ interface WearLogDao {
             COUNT(w.wearLogId) AS wearCount,
             MAX(w.wornAtEpochMillis) AS lastWornEpochMillis
         FROM clothing_items c
-        LEFT JOIN wear_logs w ON c.id = w.clothingItemId
+        INNER JOIN category cat
+            ON cat.categoryId = c.categoryId
+            AND cat.userId = :userId
+        LEFT JOIN wear_logs w
+            ON c.id = w.clothingItemId
+            AND w.userId = :userId
         WHERE c.isArchived = 0
         GROUP BY c.id
         ORDER BY wearCount DESC, lastWornEpochMillis DESC
-        """
-    )
-    fun observeWearTrackerItems(): Flow<List<WearTrackerRow>>
+    """)
+    fun observeWearTrackerItems(userId: Long): Flow<List<WearTrackerRow>>
 
-    @Query(
-        """
-        SELECT 
+    // Items not worn since a specific date
+    @Query("""
+        SELECT
             c.id AS clothingItemId,
             c.name AS name,
             c.color AS color,
@@ -66,32 +71,48 @@ interface WearLogDao {
             COUNT(w.wearLogId) AS wearCount,
             MAX(w.wornAtEpochMillis) AS lastWornEpochMillis
         FROM clothing_items c
-        LEFT JOIN wear_logs w ON c.id = w.clothingItemId
+        INNER JOIN category cat
+            ON cat.categoryId = c.categoryId
+            AND cat.userId = :userId
+        LEFT JOIN wear_logs w
+            ON c.id = w.clothingItemId
+            AND w.userId = :userId
         WHERE c.isArchived = 0
         GROUP BY c.id
-        HAVING lastWornEpochMillis IS NULL OR lastWornEpochMillis < :thresholdMillis
-        """
-    )
-    fun observeNotWornSince(thresholdMillis: Long): Flow<List<WearTrackerRow>>
+        HAVING MAX(w.wornAtEpochMillis) IS NULL
+            OR MAX(w.wornAtEpochMillis) < :thresholdMillis
+    """)
+    fun observeNotWornSince(
+        userId: Long,
+        thresholdMillis: Long
+    ): Flow<List<WearTrackerRow>>
 
-    @Query(
-        """
-        SELECT categoryId AS categoryId, COUNT(*) AS itemCount
-        FROM clothing_items
-        WHERE isArchived = 0
-        GROUP BY categoryId
-        """
-    )
-    fun observeCategoryCounts(): Flow<List<CategoryCountStat>>
+    // Spread: clothing count per category
+    @Query("""
+        SELECT
+            cat.categoryId AS categoryId,
+            COUNT(c.id) AS itemCount
+        FROM category cat
+        LEFT JOIN clothing_items c
+            ON cat.categoryId = c.categoryId
+            AND c.isArchived = 0
+        WHERE cat.userId = :userId
+        GROUP BY cat.categoryId
+    """)
+    fun observeCategoryCounts(userId: Long): Flow<List<CategoryCountStat>>
 
-    @Query(
-        """
-        SELECT color AS color, COUNT(*) AS itemCount
-        FROM clothing_items
-        WHERE isArchived = 0
-        GROUP BY color
+    // Spread: clothing count per color
+    @Query("""
+        SELECT
+            c.color AS color,
+            COUNT(c.id) AS itemCount
+        FROM clothing_items c
+        INNER JOIN category cat
+            ON cat.categoryId = c.categoryId
+        WHERE cat.userId = :userId
+            AND c.isArchived = 0
+        GROUP BY c.color
         ORDER BY itemCount DESC
-        """
-    )
-    fun observeColorCounts(): Flow<List<ColorCountStat>>
+    """)
+    fun observeColorCounts(userId: Long): Flow<List<ColorCountStat>>
 }

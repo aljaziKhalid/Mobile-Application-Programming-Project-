@@ -17,9 +17,13 @@ class TaggingViewModel(
     private val _uiState = MutableStateFlow(TaggingUiState())
     val uiState: StateFlow<TaggingUiState> = _uiState.asStateFlow()
 
+
     fun setImageUri(uri: String?) {
-        _uiState.update { it.copy(imageUri = uri) }
+        _uiState.value = TaggingUiState(
+            imageUri = uri
+        )
     }
+
 
     fun onNameChange(value: String) {
         _uiState.update {
