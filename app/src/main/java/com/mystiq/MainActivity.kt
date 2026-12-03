@@ -27,6 +27,8 @@ import com.mystiq.ui.screens.bodyshape.BodyShapeRoute
 import com.mystiq.ui.screens.wishlist.WishlistRoute
 import com.mystiq.ui.screens.userinfo.UserInfoRoute
 import com.mystiq.ui.navigation.MystiqOnboardingNavigation
+import com.mystiq.data.repository.SpreadRepository
+import com.mystiq.ui.screens.Spread.SpreadRoute
 import com.mystiq.ui.theme.Mystiq_FinalTheme
 
 class MainActivity : ComponentActivity() {
@@ -193,7 +195,8 @@ class MainActivity : ComponentActivity() {
                             onAddItemClick = {
                                 currentScreen = "camera"
                             },
-                            onStatsClick = {},
+                            onStatsClick = { currentScreen = "spread"
+                            },
                             onWearTrackerClick = {
                                 currentScreen = "weartracker"
                             },
@@ -212,27 +215,63 @@ class MainActivity : ComponentActivity() {
                     }
 
                     "weartracker" -> {
-                        WearTrackerRoute(
-                            onNavigateBack = {
-                                currentScreen = "closet"
-                            },
-                            onHomeClick = {
-                                currentScreen = "home"
-                            },
-                            onClosetClick = {
-                                currentScreen = "closet"
-                            },
-                            onAddClick = {
-                                currentScreen = "camera"
-                            },
-                            onOutfitsClick = {
-                                openOutfits()
-                            },
-                            onProfileClick = {
-                                currentScreen = "profile"
+                        val userId = currentUserId
+
+                        if (userId != null) {
+                            WearTrackerRoute(
+                                wearLogDao = database.wearLogDao(),
+                                userId = userId,
+                                onNavigateBack = {
+                                    currentScreen = "closet"
+                                },
+                                onHomeClick = {
+                                    currentScreen = "home"
+                                },
+                                onClosetClick = {
+                                    currentScreen = "closet"
+                                },
+                                onAddClick = {
+                                    currentScreen = "camera"
+                                },
+                                onOutfitsClick = {
+                                    openOutfits()
+                                },
+                                onProfileClick = {
+                                    currentScreen = "profile"
+                                }
+                            )
+                        } else {
+                            LaunchedEffect(Unit) {
+                                currentScreen = "signin"
                             }
-                        )
+                        }
                     }
+
+
+                    "spread" -> {
+                        val userId = currentUserId
+
+                        if (userId != null) {
+                            SpreadRoute(
+                                repository = spreadRepository,
+                                userId = userId,
+                                onNavigateBack = {
+                                    currentScreen = "closet"
+                                },
+                                onNavigateHome = {
+                                    currentScreen = "home"
+                                },
+                                onNavigateWearTracker = {
+                                    currentScreen = "weartracker"
+                                }
+                            )
+                        } else {
+                            LaunchedEffect(Unit) {
+                                currentScreen = "signin"
+                            }
+                        }
+                    }
+
 
                     "outfits" -> {
                         OutfitRoute(

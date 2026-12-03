@@ -1,13 +1,16 @@
+
 package com.mystiq.ui.screens.WareTracker
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.mystiq.data.local.dao.WearLogDao
 
 @Composable
 fun WearTrackerRoute(
-    viewModel: WearTrackerViewModel = viewModel(),
+    wearLogDao: WearLogDao,
+    userId: Long,
     onNavigateBack: () -> Unit = {},
     onHomeClick: () -> Unit = {},
     onClosetClick: () -> Unit = {},
@@ -15,6 +18,21 @@ fun WearTrackerRoute(
     onOutfitsClick: () -> Unit = {},
     onProfileClick: () -> Unit = {}
 ) {
+    val factory = androidx.compose.runtime.remember(
+        wearLogDao,
+        userId
+    ) {
+        WearTrackerViewModelFactory(
+            wearLogDao,
+            userId
+        )
+    }
+
+    val viewModel: WearTrackerViewModel = viewModel(
+        key = "wear_tracker_$userId",
+        factory = factory
+    )
+
     val state by viewModel.uiState.collectAsState()
 
     WearTrackerScreen(

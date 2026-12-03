@@ -15,11 +15,13 @@ data class SpreadData(
 class SpreadRepository(
     private val wearLogDao: WearLogDao
 ) {
-    fun observeSpreadData(): Flow<SpreadData> {
+
+    fun observeSpreadData(userId: Long): Flow<SpreadData> {
         return combine(
-            wearLogDao.observeCategoryCounts(),
-            wearLogDao.observeColorCounts()
+            wearLogDao.observeCategoryCounts(userId),
+            wearLogDao.observeColorCounts(userId)
         ) { categories, colors ->
+
             SpreadData(
                 categories = categories,
                 colors = colors

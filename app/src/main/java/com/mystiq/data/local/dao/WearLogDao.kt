@@ -20,6 +20,7 @@ data class WearTrackerRow(
 
 data class CategoryCountStat(
     val categoryId: Int,
+    val categoryName: String,
     val itemCount: Int
 )
 
@@ -37,7 +38,6 @@ interface WearLogDao {
     @Query("DELETE FROM wear_logs WHERE wearLogId = :wearLogId")
     suspend fun deleteWearLogById(wearLogId: Int)
 
-    // Wear Tracker: observe the current user's clothing items
     @Query("""
         SELECT
             c.id AS clothingItemId,
@@ -50,17 +50,18 @@ interface WearLogDao {
         FROM clothing_items c
         INNER JOIN category cat
             ON cat.categoryId = c.categoryId
-            AND cat.userId = :userId
         LEFT JOIN wear_logs w
             ON c.id = w.clothingItemId
             AND w.userId = :userId
-        WHERE c.isArchived = 0
+        WHERE cat.userId = :userId
+            AND c.isArchived = 0
         GROUP BY c.id
         ORDER BY wearCount DESC, lastWornEpochMillis DESC
     """)
-    fun observeWearTrackerItems(userId: Long): Flow<List<WearTrackerRow>>
+    fun observeWearTrackerItems(
+        userId: Long
+    ): Flow<List<WearTrackerRow>>
 
-    // Items not worn since a specific date
     @Query("""
         SELECT
             c.id AS clothingItemId,
@@ -73,11 +74,11 @@ interface WearLogDao {
         FROM clothing_items c
         INNER JOIN category cat
             ON cat.categoryId = c.categoryId
-            AND cat.userId = :userId
         LEFT JOIN wear_logs w
             ON c.id = w.clothingItemId
             AND w.userId = :userId
-        WHERE c.isArchived = 0
+        WHERE cat.userId = :userId
+            AND c.isArchived = 0
         GROUP BY c.id
         HAVING MAX(w.wornAtEpochMillis) IS NULL
             OR MAX(w.wornAtEpochMillis) < :thresholdMillis
@@ -87,10 +88,10 @@ interface WearLogDao {
         thresholdMillis: Long
     ): Flow<List<WearTrackerRow>>
 
-    // Spread: clothing count per category
     @Query("""
         SELECT
             cat.categoryId AS categoryId,
+            cat.name AS categoryName,
             COUNT(c.id) AS itemCount
         FROM category cat
         LEFT JOIN clothing_items c
@@ -99,9 +100,10 @@ interface WearLogDao {
         WHERE cat.userId = :userId
         GROUP BY cat.categoryId
     """)
-    fun observeCategoryCounts(userId: Long): Flow<List<CategoryCountStat>>
+    fun observeCategoryCounts(
+        userId: Long
+    ): Flow<List<CategoryCountStat>>
 
-    // Spread: clothing count per color
     @Query("""
         SELECT
             c.color AS color,
@@ -114,5 +116,7 @@ interface WearLogDao {
         GROUP BY c.color
         ORDER BY itemCount DESC
     """)
-    fun observeColorCounts(userId: Long): Flow<List<ColorCountStat>>
+    fun observeColorCounts(
+        userId: Long
+    ): Flow<List<ColorCountStat>>
 }

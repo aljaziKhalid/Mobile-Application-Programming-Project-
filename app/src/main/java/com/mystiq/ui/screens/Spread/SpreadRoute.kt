@@ -22,22 +22,38 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 
-@Composable
-fun SpreadRoute(
-    viewModel: SpreadViewModel = viewModel(),
-    onNavigateBack: () -> Unit = {},
-    onNavigateHome: () -> Unit = {},
-    onNavigateWearTracker: () -> Unit = {}
-) {
-    val state by viewModel.uiState.collectAsState()
 
-    SpreadScreen(
-        state = state,
-        onBackClick = onNavigateBack,
-        onHomeClick = onNavigateHome,
-        onWearTrackerClick = onNavigateWearTracker
-    )
-}
+
+    @Composable
+    fun SpreadRoute(
+        repository: com.mystiq.data.repository.SpreadRepository,
+        userId: Long,
+        onNavigateBack: () -> Unit = {},
+        onNavigateHome: () -> Unit = {},
+        onNavigateWearTracker: () -> Unit = {}
+    ) {
+        val factory = androidx.compose.runtime.remember(
+            repository,
+            userId
+        ) {
+            SpreadViewModelFactory(repository, userId)
+        }
+
+        val viewModel: SpreadViewModel = viewModel(
+            key = "spread_$userId",
+            factory = factory
+        )
+
+        val state by viewModel.uiState.collectAsState()
+
+        SpreadScreen(
+            state = state,
+            onBackClick = onNavigateBack,
+            onHomeClick = onNavigateHome,
+            onWearTrackerClick = onNavigateWearTracker
+        )
+    }
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
