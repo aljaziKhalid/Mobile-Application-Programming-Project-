@@ -42,7 +42,8 @@ class MainActivity : ComponentActivity() {
             Mystiq_FinalTheme {
 
                 var currentScreen by remember {
-                    mutableStateOf("signin")
+                    mutableStateOf("home" +
+                            "")
                 }
 
                 var previousScreen by remember {
@@ -69,6 +70,13 @@ class MainActivity : ComponentActivity() {
                 // Initialize Room Database
                 val database = remember {
                     DatabaseProvider.getDatabase(applicationContext)
+                }
+
+                // Initialize Spread Repository
+                val spreadRepository = remember(database) {
+                    SpreadRepository(
+                        wearLogDao = database.wearLogDao()
+                    )
                 }
 
                 // Initialize User Repository
@@ -162,7 +170,9 @@ class MainActivity : ComponentActivity() {
                             onClosetClick = {
                                 currentScreen = "closet"
                             },
-                            onVaultClick = {},
+                            onVaultClick = {
+                                openOutfits()
+                                           },
                             onArchiveClick = {
                                 currentScreen = "archive"
                             },
