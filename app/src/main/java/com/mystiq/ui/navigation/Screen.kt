@@ -1,5 +1,4 @@
-
-package com.mystiq
+package com.mystiq.ui.navigation
 
 sealed class Screen(val route: String) {
     object SignIn : Screen("signin")

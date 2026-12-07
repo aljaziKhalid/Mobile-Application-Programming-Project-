@@ -17,6 +17,10 @@ import androidx.navigation.compose.rememberNavController
 import com.mystiq.data.local.DatabaseProvider
 import com.mystiq.data.repository.SpreadRepository
 import com.mystiq.data.repository.UserRepository
+import com.mystiq.data.session.SessionManager
+
+import com.mystiq.ui.navigation.MystiqNavHost
+import com.mystiq.ui.navigation.Screen
 import com.mystiq.ui.screens.auth.AuthViewModelFactory
 import com.mystiq.ui.screens.auth.SignInViewModel
 import com.mystiq.ui.screens.auth.SignUpViewModel
@@ -42,9 +46,7 @@ class MainActivity : ComponentActivity() {
                     mutableStateOf<String?>(null)
                 }
 
-                var currentUserId by remember {
-                    mutableStateOf<Long?>(null)
-                }
+                val currentUserId by SessionManager.userId.collectAsState()
 
                 val database = remember {
                     DatabaseProvider.getDatabase(applicationContext)
@@ -78,7 +80,7 @@ class MainActivity : ComponentActivity() {
 
                 val signInUiState by signInViewModel.uiState.collectAsState()
 
-                // Navigate to onboarding after successful login
+                // Navigate after successful login
                 LaunchedEffect(
                     signInUiState.isLoginSuccessful,
                     signInUiState.userId
@@ -87,8 +89,6 @@ class MainActivity : ComponentActivity() {
                         signInUiState.isLoginSuccessful &&
                         signInUiState.userId != null
                     ) {
-                        currentUserId = signInUiState.userId
-
                         navController.navigate(Screen.Onboarding.route) {
                             popUpTo(Screen.SignIn.route) {
                                 inclusive = true
@@ -125,9 +125,12 @@ class MainActivity : ComponentActivity() {
 
                     // Logout
                     onLogout = {
-                        currentUserId = null
+                        SessionManager.logout()
+
                         selectedGender = null
                         selectedBodyShape = null
+
+                        signInViewModel.resetLoginSuccess()
 
                         navController.navigate(Screen.SignIn.route) {
                             popUpTo(0) {

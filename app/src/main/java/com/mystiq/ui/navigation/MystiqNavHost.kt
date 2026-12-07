@@ -1,5 +1,4 @@
-
-package com.mystiq
+package com.mystiq.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -10,14 +9,11 @@ import androidx.compose.runtime.setValue
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-
 import com.example.mystic.outfit.OutfitRoute
 import com.mystiq.data.local.dao.WearLogDao
 import com.mystiq.data.repository.SpreadRepository
-
-import com.mystiq.ui.navigation.MystiqOnboardingNavigation
-import com.mystiq.ui.screens.WareTracker.WearTrackerRoute
 import com.mystiq.ui.screens.Spread.SpreadRoute
+import com.mystiq.ui.screens.WareTracker.WearTrackerRoute
 import com.mystiq.ui.screens.archive.ArchiveRoute
 import com.mystiq.ui.screens.auth.SignInScreen
 import com.mystiq.ui.screens.auth.SignUpRoute
@@ -30,7 +26,6 @@ import com.mystiq.ui.screens.profile.ProfileRoute
 import com.mystiq.ui.screens.tagging.TaggingRoute
 import com.mystiq.ui.screens.userinfo.UserInfoRoute
 import com.mystiq.ui.screens.wishlist.WishlistRoute
-
 @Composable
 fun MystiqNavHost(
     currentUserId: Long?,

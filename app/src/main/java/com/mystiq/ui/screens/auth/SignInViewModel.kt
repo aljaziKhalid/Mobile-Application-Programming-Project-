@@ -4,6 +4,7 @@ package com.mystiq.ui.screens.auth
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mystiq.data.repository.UserRepository
+import com.mystiq.data.session.SessionManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,10 +31,12 @@ class SignInViewModel(
         }
         validateForm()
     }
+
     fun resetLoginSuccess() {
         _uiState.update {
-            it.copy(isLoginSuccessful = false,
-                    userId = null
+            it.copy(
+                isLoginSuccessful = false,
+                userId = null
             )
         }
     }
@@ -78,6 +81,10 @@ class SignInViewModel(
                 )
 
                 if (user != null) {
+
+                    // Save the logged-in user session
+                    SessionManager.login(user.userId)
+
                     _uiState.update {
                         it.copy(
                             isLoading = false,
@@ -86,6 +93,7 @@ class SignInViewModel(
                             errorMessage = null
                         )
                     }
+
                 } else {
                     _uiState.update {
                         it.copy(
@@ -96,6 +104,7 @@ class SignInViewModel(
                     }
                     validateForm()
                 }
+
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(
@@ -110,11 +119,15 @@ class SignInViewModel(
     }
 
     fun setLoading(isLoading: Boolean) {
-        _uiState.update { it.copy(isLoading = isLoading) }
+        _uiState.update {
+            it.copy(isLoading = isLoading)
+        }
         validateForm()
     }
 
     fun setError(message: String?) {
-        _uiState.update { it.copy(errorMessage = message) }
+        _uiState.update {
+            it.copy(errorMessage = message)
+        }
     }
 }
