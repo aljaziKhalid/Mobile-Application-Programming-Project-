@@ -1,3 +1,4 @@
+
 package com.mystiq.ui.navigation
 
 import androidx.compose.runtime.Composable
@@ -7,7 +8,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.mystiq.ui.screens.gender.GenderRoute
 import com.mystiq.ui.screens.bodyshape.BodyShapeRoute
-
 
 @Composable
 fun MystiqOnboardingNavigation(
@@ -38,4 +38,3 @@ fun MystiqOnboardingNavigation(
         }
     }
 }
-
