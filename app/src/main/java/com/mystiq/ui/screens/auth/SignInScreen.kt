@@ -163,18 +163,6 @@ fun SignInScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                // Forgot Password
-                TextButton(
-                    onClick = onForgotPasswordClick,
-                    modifier = Modifier.align(Alignment.End)
-                ) {
-                    Text(
-                        text = "🔑 Forgot password?",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = colors.primary
-                    )
-                }
 
                 Spacer(modifier = Modifier.height(20.dp))
             }

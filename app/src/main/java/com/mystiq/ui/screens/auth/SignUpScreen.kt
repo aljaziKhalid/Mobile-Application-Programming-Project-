@@ -1,6 +1,7 @@
 
 package com.mystiq.ui.screens.auth
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -334,4 +335,52 @@ private fun signUpFieldColors(): TextFieldColors {
             backgroundColor = DarkPurple.copy(alpha = 0.2f)
         )
     )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun SignUpScreenPreview() {
+    Mystiq_FinalTheme {
+        SignUpScreen(
+            uiState = SignUpUiState(),
+            onFullNameChange = {},
+            onUsernameChange = {},
+            onEmailChange = {},
+            onPasswordChange = {},
+            onConfirmPasswordChange = {},
+            onTogglePasswordVisibility = {},
+            onToggleConfirmPasswordVisibility = {},
+            onSignUpClick = {},
+            onSignInClick = {}
+        )
+    }
+}
+
+@Preview(
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
+@Composable
+private fun SignUpScreenDarkPreview() {
+    Mystiq_FinalTheme {
+        SignUpScreen(
+            uiState = SignUpUiState(
+                fullName = "Sara Ahmed",
+                username = "sara_style",
+                email = "sara@example.com",
+                password = "secret123",
+                confirmPassword = "secret123",
+                isSignUpEnabled = true
+            ),
+            onFullNameChange = {},
+            onUsernameChange = {},
+            onEmailChange = {},
+            onPasswordChange = {},
+            onConfirmPasswordChange = {},
+            onTogglePasswordVisibility = {},
+            onToggleConfirmPasswordVisibility = {},
+            onSignUpClick = {},
+            onSignInClick = {}
+        )
+    }
 }
