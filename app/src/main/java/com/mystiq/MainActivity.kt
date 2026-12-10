@@ -1,4 +1,3 @@
-
 package com.mystiq
 
 import android.os.Bundle

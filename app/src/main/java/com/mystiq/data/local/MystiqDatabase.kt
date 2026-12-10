@@ -1,5 +1,3 @@
-
-
 package com.mystiq.data.local
 
 import androidx.room.Database
@@ -38,7 +36,7 @@ import com.mystiq.data.local.entity.WishlistItemEntity
         WishlistItemEntity::class,
         WearLogEntity::class
     ],
-    version = 3,
+    version = 5,
     exportSchema = false
 )
 abstract class MystiqDatabase : RoomDatabase() {
@@ -59,6 +57,3 @@ abstract class MystiqDatabase : RoomDatabase() {
 
     abstract fun wearLogDao(): WearLogDao
 }
-
-
-

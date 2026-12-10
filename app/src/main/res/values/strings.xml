@@ -1,3 +1,97 @@
 <resources>
+
     <string name="app_name">Mystiq_Final</string>
+
+    <!-- Archive Screen -->
+    <string name="archive_title">My Archive</string>
+    <string name="archive_subtitle">Your unfinished outfits</string>
+
+    <!-- Search and Filters -->
+    <string name="archive_search">Search your archive</string>
+    <string name="archive_clear_search">Clear search</string>
+    <string name="archive_all">All</string>
+    <string name="archive_clear_filters">Clear filters</string>
+
+    <!-- Empty State -->
+    <string name="archive_empty_title">Nothing archived yet</string>
+    <string name="archive_empty_message">Your unfinished outfits will appear here. You can return anytime to complete them.</string>
+    <string name="archive_back_to_home">Back to Home</string>
+
+    <!-- No Search Results -->
+    <string name="archive_no_results_title">No results found</string>
+    <string name="archive_no_results_message">Nothing matches your search or filter.\nTry different words or clear the filters.</string>
+
+    <!-- Draft Details -->
+    <string name="archive_draft_name">Draft #%1$d</string>
+    <string name="archive_edit_outfit">Continue editing</string>
+
+    <!-- Delete Confirmation -->
+    <string name="archive_delete_title">Delete this outfit?</string>
+    <string name="archive_delete_message">%1$s will be removed from your archive. This action cannot be undone.</string>
+    <string name="archive_delete">Delete</string>
+    <string name="archive_cancel">Cancel</string>
+    <string name="archive_delete_description">Delete %1$s</string>
+
+    <!-- Loading, Errors and Feedback -->
+    <string name="archive_loading">Loading drafts…</string>
+    <string name="archive_load_error">Unable to load your drafts. Please try again.</string>
+    <string name="archive_delete_error">Unable to delete the draft. Please try again.</string>
+    <string name="archive_delete_success">Draft deleted successfully.</string>
+    <string name="archive_retry">Try again</string>
+
+    <!-- Accessibility -->
+    <string name="archive_back">Back</string>
+    <string name="archive_edit_description">Continue editing %1$s</string>
+
+    <!-- Home Screen -->
+    <string name="home_title">Mystiq</string>
+
+    <!-- Greetings -->
+    <string name="home_good_morning">Good morning</string>
+    <string name="home_good_afternoon">Good afternoon</string>
+    <string name="home_good_evening">Good evening</string>
+    <string name="home_welcome_back">Welcome back</string>
+
+    <!-- Header -->
+    <string name="home_wishlist">Wishlist</string>
+    <string name="home_profile">Profile</string>
+
+    <!-- Hero Card -->
+    <string name="home_hero_title">Your Digital Wardrobe</string>
+    <string name="home_hero_message">Scan, organize and style everything you own.</string>
+    <string name="home_scan_item">Scan a new piece</string>
+
+    <!-- Section Titles -->
+    <string name="home_wardrobe_summary">Wardrobe summary</string>
+    <string name="home_quick_actions">Quick actions</string>
+    <string name="home_recent_fits">Recent fits</string>
+    <string name="home_recently_added">Recently added</string>
+
+    <!-- Wardrobe Statistics -->
+    <string name="home_items">Items</string>
+    <string name="home_outfits">Outfits</string>
+    <string name="home_archived">Archived</string>
+    <string name="home_unavailable">–</string>
+
+    <!-- Quick Actions -->
+    <string name="home_closet">Closet</string>
+    <string name="home_vault">Vault</string>
+    <string name="home_archive">Archive</string>
+    <string name="home_camera">Camera</string>
+
+    <!-- Recent Outfits -->
+    <string name="home_outfit_name">Outfit #%1$d</string>
+    <string name="home_no_outfits">No outfits yet</string>
+    <string name="home_no_outfits_message">Outfits you create will show up here.\nStart by adding a piece to your wardrobe.</string>
+    <string name="home_scan_first_item">Scan your first item</string>
+
+    <!-- Recently Added -->
+    <string name="home_no_items">Items you add to your closet will appear here.</string>
+
+    <!-- Loading and Error States -->
+    <string name="home_loading">Loading your wardrobe…</string>
+    <string name="home_load_error">Unable to load your wardrobe. Please try again.</string>
+    <string name="home_retry">Try again</string>
+    <string name="home_session_error">Please sign in to view your wardrobe.</string>
+
 </resources>

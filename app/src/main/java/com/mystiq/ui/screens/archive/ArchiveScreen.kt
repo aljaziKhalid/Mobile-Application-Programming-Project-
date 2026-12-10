@@ -1,20 +1,10 @@
 package com.mystiq.ui.screens.archive
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
@@ -27,50 +17,36 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Inventory2
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SearchOff
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.mystiq.R
 import com.mystiq.ui.components.MystiqBottomBar
-import com.mystiq.ui.theme.Mystiq_FinalTheme
 
 @Composable
 fun ArchiveScreen(
     uiState: ArchiveUIState,
+    snackbarHostState: SnackbarHostState,
     onBackClick: () -> Unit,
     onDeleteClick: (Int) -> Unit,
+    onConfirmDelete: () -> Unit,
+    onDismissDelete: () -> Unit,
     onSearchQueryChange: (String) -> Unit = {},
     onCategorySelected: (String?) -> Unit = {},
     onClearFilters: () -> Unit = {},
     onRetryClick: () -> Unit = {},
+    onEditOutfitClick: ((Int) -> Unit)? = null,
     onHomeClick: () -> Unit = onBackClick,
     onClosetClick: () -> Unit = {},
     onAddClick: () -> Unit = {},
@@ -79,14 +55,19 @@ fun ArchiveScreen(
 ) {
     val colors = MaterialTheme.colorScheme
 
-    // Id of the item waiting for delete confirmation (null = no dialog).
-    var pendingDeleteId by rememberSaveable { mutableStateOf<Int?>(null) }
-    val pendingDelete = uiState.archivedOutfits.firstOrNull { it.id == pendingDeleteId }
+    val showSearch =
+        !uiState.isLoading &&
+                uiState.errorMessage == null &&
+                uiState.archivedOutfits.isNotEmpty()
 
     Scaffold(
         containerColor = colors.background,
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState
+            )
+        },
         bottomBar = {
-            // Archive is opened from Home, so the Home tab stays highlighted.
             MystiqBottomBar(
                 selectedTab = "home",
                 onHomeClick = onHomeClick,
@@ -98,157 +79,229 @@ fun ArchiveScreen(
         }
     ) { innerPadding ->
 
-        val showSearch = !uiState.isLoading &&
-                uiState.errorMessage == null &&
-                uiState.archivedOutfits.isNotEmpty()
-
-        Column(
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(
+                minSize = 150.dp
+            ),
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(innerPadding),
+            contentPadding = PaddingValues(20.dp),
+            horizontalArrangement =
+                Arrangement.spacedBy(12.dp),
+            verticalArrangement =
+                Arrangement.spacedBy(16.dp)
         ) {
 
-            Column(
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
                 ArchiveHeader(
                     count = uiState.archivedOutfits.size,
                     onBackClick = onBackClick
                 )
+            }
 
-                if (showSearch) {
+            if (showSearch) {
+
+                item(
+                    span = {
+                        GridItemSpan(maxLineSpan)
+                    }
+                ) {
                     ArchiveSearchBar(
                         query = uiState.searchQuery,
                         onQueryChange = onSearchQueryChange
                     )
+                }
 
-                    if (uiState.categories.isNotEmpty()) {
+                if (uiState.hasActiveFilters) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        TextButton(
+                            onClick = onClearFilters,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = stringResource(
+                                    R.string.archive_clear_filters
+                                )
+                            )
+                        }
+                    }
+                }
+
+                if (uiState.categories.isNotEmpty()) {
+                    item(
+                        span = {
+                            GridItemSpan(maxLineSpan)
+                        }
+                    ) {
                         CategoryChips(
                             categories = uiState.categories,
                             selected = uiState.activeCategory,
-                            onCategorySelected = onCategorySelected
+                            onCategorySelected =
+                                onCategorySelected
                         )
                     }
                 }
             }
 
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-            ) {
-                val filtered = uiState.filteredOutfits
+            when {
 
-                when {
-                    uiState.isLoading -> {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CircularProgressIndicator(color = colors.onBackground)
+                uiState.isLoading -> {
+                    item(
+                        span = {
+                            GridItemSpan(maxLineSpan)
                         }
+                    ) {
+                        ArchiveLoadingState()
                     }
+                }
 
-                    uiState.errorMessage != null -> {
+                uiState.errorMessage != null -> {
+                    item(
+                        span = {
+                            GridItemSpan(maxLineSpan)
+                        }
+                    ) {
                         ArchiveErrorState(
                             message = uiState.errorMessage,
                             onRetryClick = onRetryClick
                         )
                     }
+                }
 
-                    uiState.archivedOutfits.isEmpty() -> {
+                uiState.archivedOutfits.isEmpty() -> {
+                    item(
+                        span = {
+                            GridItemSpan(maxLineSpan)
+                        }
+                    ) {
                         ArchiveMessageState(
                             icon = Icons.Outlined.Inventory2,
-                            title = "Nothing archived yet",
-                            message = "Outfits you archive will be kept safely here.",
-                            actionLabel = "Back to Home",
-                            onActionClick = onBackClick
+                            title = stringResource(
+                                R.string.archive_empty_title
+                            ),
+                            message = stringResource(
+                                R.string.archive_empty_message
+                            ),
+                            actionLabel = stringResource(
+                                R.string.archive_back_to_home
+                            ),
+                            onActionClick = onHomeClick
                         )
                     }
+                }
 
-                    filtered.isEmpty() -> {
+                uiState.filteredOutfits.isEmpty() -> {
+                    item(
+                        span = {
+                            GridItemSpan(maxLineSpan)
+                        }
+                    ) {
                         ArchiveMessageState(
                             icon = Icons.Outlined.SearchOff,
-                            title = "No results found",
-                            message = "Nothing matches your search or filter.\nTry different words or clear the filters.",
-                            actionLabel = "Clear filters",
+                            title = stringResource(
+                                R.string.archive_no_results_title
+                            ),
+                            message = stringResource(
+                                R.string.archive_no_results_message
+                            ),
+                            actionLabel = stringResource(
+                                R.string.archive_clear_filters
+                            ),
                             onActionClick = onClearFilters
                         )
                     }
+                }
 
-                    else -> {
-                        LazyVerticalGrid(
-                            columns = GridCells.Fixed(2),
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(
-                                start = 20.dp,
-                                end = 20.dp,
-                                top = 16.dp,
-                                bottom = 16.dp
-                            ),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            items(
-                                items = filtered,
-                                key = { it.id }
-                            ) { outfit ->
-                                ArchiveCard(
-                                    outfit = outfit,
-                                    onDeleteClick = { pendingDeleteId = outfit.id }
-                                )
-                            }
-                        }
+                else -> {
+                    items(
+                        items = uiState.filteredOutfits,
+                        key = { it.id }
+                    ) { outfit ->
+
+                        ArchiveCard(
+                            outfit = outfit,
+                            isDeleting = uiState.isDeleting,
+                            onDeleteClick = {
+                                onDeleteClick(outfit.id)
+                            },
+                            onEditClick =
+                                onEditOutfitClick?.let { edit ->
+                                    { edit(outfit.id) }
+                                }
+                        )
                     }
                 }
             }
         }
     }
 
-    if (pendingDelete != null) {
+    uiState.pendingDeleteOutfit?.let { outfit ->
+
         AlertDialog(
-            onDismissRequest = { pendingDeleteId = null },
+            onDismissRequest = onDismissDelete,
             shape = RoundedCornerShape(20.dp),
             containerColor = colors.surfaceVariant,
             titleContentColor = colors.onSurfaceVariant,
             textContentColor = colors.onSurfaceVariant,
             icon = {
                 Icon(
-                    imageVector = Icons.Outlined.DeleteOutline,
+                    imageVector =
+                        Icons.Outlined.DeleteOutline,
                     contentDescription = null,
                     tint = colors.error
                 )
             },
-            title = { Text(text = "Delete this item?") },
+            title = {
+                Text(
+                    stringResource(
+                        R.string.archive_delete_title
+                    )
+                )
+            },
             text = {
                 Text(
-                    text = "\"${pendingDelete.name}\" will be removed from your archive. " +
-                            "This can't be undone."
+                    stringResource(
+                        R.string.archive_delete_message,
+                        outfit.name
+                    )
                 )
             },
             confirmButton = {
                 TextButton(
-                    onClick = {
-                        onDeleteClick(pendingDelete.id)
-                        pendingDeleteId = null
-                    }
+                    onClick = onConfirmDelete,
+                    enabled = !uiState.isDeleting
                 ) {
-                    Text(text = "Delete", color = colors.error, fontWeight = FontWeight.SemiBold)
+                    if (uiState.isDeleting) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(
+                                R.string.archive_delete
+                            ),
+                            color = colors.error
+                        )
+                    }
                 }
             },
             dismissButton = {
-                TextButton(onClick = { pendingDeleteId = null }) {
-                    Text(text = "Cancel", color = colors.onSurfaceVariant)
+                TextButton(
+                    onClick = onDismissDelete,
+                    enabled = !uiState.isDeleting
+                ) {
+                    Text(
+                        stringResource(
+                            R.string.archive_cancel
+                        )
+                    )
                 }
             }
         )
     }
 }
-
-// ---------------------------------------------------------------------------
-// Header
-// ---------------------------------------------------------------------------
 
 @Composable
 private fun ArchiveHeader(
@@ -262,32 +315,45 @@ private fun ArchiveHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+
         Surface(
             onClick = onBackClick,
             shape = CircleShape,
             color = colors.surfaceVariant,
-            modifier = Modifier.size(44.dp)
+            modifier = Modifier.size(48.dp)
         ) {
-            Box(contentAlignment = Alignment.Center) {
+            Box(
+                contentAlignment = Alignment.Center
+            ) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                    imageVector =
+                        Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(
+                        R.string.archive_back
+                    ),
                     tint = colors.onSurfaceVariant
                 )
             }
         }
 
-        Column(modifier = Modifier.weight(1f)) {
+        Column(
+            modifier = Modifier.weight(1f)
+        ) {
             Text(
-                text = "My Archive",
+                text = stringResource(
+                    R.string.archive_title
+                ),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 color = colors.onBackground
             )
+
             Text(
-                text = "Your saved outfits",
+                text = stringResource(
+                    R.string.archive_subtitle
+                ),
                 style = MaterialTheme.typography.bodyMedium,
-                color = colors.onBackground.copy(alpha = 0.85f)
+                color = colors.onBackground
             )
         }
 
@@ -301,16 +367,15 @@ private fun ArchiveHeader(
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = colors.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                    modifier = Modifier.padding(
+                        horizontal = 14.dp,
+                        vertical = 6.dp
+                    )
                 )
             }
         }
     }
 }
-
-// ---------------------------------------------------------------------------
-// Search and filters
-// ---------------------------------------------------------------------------
 
 @Composable
 private fun ArchiveSearchBar(
@@ -325,7 +390,13 @@ private fun ArchiveSearchBar(
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
         shape = RoundedCornerShape(16.dp),
-        placeholder = { Text(text = "Search your archive") },
+        label = {
+            Text(
+                stringResource(
+                    R.string.archive_search
+                )
+            )
+        },
         leadingIcon = {
             Icon(
                 imageVector = Icons.Outlined.Search,
@@ -334,10 +405,14 @@ private fun ArchiveSearchBar(
         },
         trailingIcon = {
             if (query.isNotEmpty()) {
-                IconButton(onClick = { onQueryChange("") }) {
+                IconButton(
+                    onClick = { onQueryChange("") }
+                ) {
                     Icon(
                         imageVector = Icons.Outlined.Close,
-                        contentDescription = "Clear search"
+                        contentDescription = stringResource(
+                            R.string.archive_clear_search
+                        )
                     )
                 }
             }
@@ -347,15 +422,8 @@ private fun ArchiveSearchBar(
             unfocusedTextColor = colors.onSurfaceVariant,
             focusedContainerColor = colors.surfaceVariant,
             unfocusedContainerColor = colors.surfaceVariant,
-            cursorColor = colors.primary,
             focusedBorderColor = colors.primary,
-            unfocusedBorderColor = colors.outlineVariant,
-            focusedLeadingIconColor = colors.onSurfaceVariant,
-            unfocusedLeadingIconColor = colors.onSurfaceVariant,
-            focusedTrailingIconColor = colors.onSurfaceVariant,
-            unfocusedTrailingIconColor = colors.onSurfaceVariant,
-            focusedPlaceholderColor = colors.onSurfaceVariant.copy(alpha = 0.6f),
-            unfocusedPlaceholderColor = colors.onSurfaceVariant.copy(alpha = 0.6f)
+            unfocusedBorderColor = colors.outlineVariant
         )
     )
 }
@@ -375,23 +443,43 @@ private fun CategoryChips(
         selectedLabelColor = colors.onPrimary
     )
 
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyRow(
+        horizontalArrangement =
+            Arrangement.spacedBy(8.dp)
+    ) {
+
         item {
             FilterChip(
                 selected = selected == null,
-                onClick = { onCategorySelected(null) },
-                label = { Text(text = "All") },
+                onClick = {
+                    onCategorySelected(null)
+                },
+                label = {
+                    Text(
+                        stringResource(
+                            R.string.archive_all
+                        )
+                    )
+                },
                 shape = RoundedCornerShape(12.dp),
                 colors = chipColors,
                 border = null
             )
         }
 
-        items(items = categories, key = { it }) { category ->
+        items(
+            items = categories,
+            key = { it }
+        ) { category ->
+
             FilterChip(
                 selected = selected == category,
-                onClick = { onCategorySelected(category) },
-                label = { Text(text = category) },
+                onClick = {
+                    onCategorySelected(category)
+                },
+                label = {
+                    Text(category)
+                },
                 shape = RoundedCornerShape(12.dp),
                 colors = chipColors,
                 border = null
@@ -400,16 +488,19 @@ private fun CategoryChips(
     }
 }
 
-// ---------------------------------------------------------------------------
-// Grid card
-// ---------------------------------------------------------------------------
-
 @Composable
 private fun ArchiveCard(
     outfit: ArchivedOutfit,
-    onDeleteClick: () -> Unit
+    isDeleting: Boolean,
+    onDeleteClick: () -> Unit,
+    onEditClick: (() -> Unit)?
 ) {
     val colors = MaterialTheme.colorScheme
+
+    val editDescription = stringResource(
+        R.string.archive_edit_description,
+        outfit.name
+    )
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -417,7 +508,7 @@ private fun ArchiveCard(
         color = colors.surfaceVariant
     ) {
         Column {
-            // Themed placeholder where an image will go once image loading is added.
+
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -425,6 +516,7 @@ private fun ArchiveCard(
                     .background(colors.tertiaryContainer),
                 contentAlignment = Alignment.Center
             ) {
+
                 Icon(
                     imageVector = Icons.Outlined.Checkroom,
                     contentDescription = null,
@@ -432,22 +524,23 @@ private fun ArchiveCard(
                     modifier = Modifier.size(40.dp)
                 )
 
-                val category = outfit.category
-                if (!category.isNullOrBlank()) {
+                if (outfit.allCategories.isNotEmpty()) {
                     Surface(
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .padding(8.dp),
-                        shape = CircleShape,
+                        shape = RoundedCornerShape(12.dp),
                         color = colors.surfaceVariant
                     ) {
                         Text(
-                            text = category,
-                            style = MaterialTheme.typography.labelSmall,
+                            text = outfit.allCategories
+                                .joinToString(", "),
+                            style =
+                                MaterialTheme.typography.labelSmall,
                             color = colors.onSurfaceVariant,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            modifier = Modifier.padding(8.dp)
                         )
                     }
                 }
@@ -456,42 +549,99 @@ private fun ArchiveCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 12.dp, top = 6.dp, bottom = 6.dp, end = 4.dp),
+                    .padding(
+                        start = 12.dp,
+                        top = 6.dp,
+                        end = 4.dp
+                    ),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f)) {
+
+                Column(
+                    modifier = Modifier.weight(1f)
+                ) {
+
                     Text(
                         text = outfit.name,
-                        style = MaterialTheme.typography.titleSmall,
+                        style =
+                            MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = colors.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        color = colors.onSurfaceVariant
                     )
-                    Text(
-                        text = outfit.date,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant.copy(alpha = 0.8f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+
+                    if (outfit.date.isNotBlank()) {
+                        Text(
+                            text = outfit.date,
+                            style =
+                                MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant
+                        )
+                    }
                 }
 
-                IconButton(onClick = onDeleteClick) {
+                IconButton(
+                    onClick = onDeleteClick,
+                    enabled = !isDeleting
+                ) {
                     Icon(
-                        imageVector = Icons.Outlined.DeleteOutline,
-                        contentDescription = "Delete ${outfit.name}",
+                        imageVector =
+                            Icons.Outlined.DeleteOutline,
+                        contentDescription = stringResource(
+                            R.string.archive_delete_description,
+                            outfit.name
+                        ),
                         tint = colors.onSurfaceVariant
                     )
                 }
+            }
+
+            TextButton(
+                onClick = {
+                    onEditClick?.invoke()
+                },
+                enabled = onEditClick != null && !isDeleting,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        horizontal = 8.dp,
+                        vertical = 4.dp
+                    )
+                    .semantics {
+                        contentDescription = editDescription
+                    }
+            ) {
+                Text(
+                    text = stringResource(
+                        R.string.archive_edit_outfit
+                    ),
+                    textAlign = TextAlign.Center
+                )
             }
         }
     }
 }
 
-// ---------------------------------------------------------------------------
-// Empty / no results / error states
-// ---------------------------------------------------------------------------
+@Composable
+private fun ArchiveLoadingState() {
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+
+        CircularProgressIndicator()
+
+        Text(
+            text = stringResource(
+                R.string.archive_loading
+            ),
+            style = MaterialTheme.typography.bodyMedium
+        )
+    }
+}
 
 @Composable
 private fun ArchiveMessageState(
@@ -503,67 +653,59 @@ private fun ArchiveMessageState(
 ) {
     val colors = MaterialTheme.colorScheme
 
-    Box(
+    Surface(
         modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 20.dp, vertical = 24.dp),
-        contentAlignment = Alignment.Center
+            .fillMaxWidth()
+            .padding(vertical = 24.dp),
+        shape = RoundedCornerShape(24.dp),
+        color = colors.surfaceVariant
     ) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
-            color = colors.surfaceVariant
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Column(
+
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(28.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                    .size(64.dp)
+                    .background(
+                        colors.tertiaryContainer,
+                        CircleShape
+                    ),
+                contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(64.dp)
-                        .background(colors.tertiaryContainer, CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = colors.onTertiaryContainer,
-                        modifier = Modifier.size(32.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = colors.onSurfaceVariant,
-                    textAlign = TextAlign.Center
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = colors.onTertiaryContainer,
+                    modifier = Modifier.size(32.dp)
                 )
+            }
 
-                Text(
-                    text = message,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant.copy(alpha = 0.85f),
-                    textAlign = TextAlign.Center
-                )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
 
-                Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
 
-                Button(
-                    onClick = onActionClick,
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = colors.primary,
-                        contentColor = colors.onPrimary
-                    )
-                ) {
-                    Text(text = actionLabel, style = MaterialTheme.typography.labelLarge)
-                }
+            Button(
+                onClick = onActionClick,
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                Text(actionLabel)
             }
         }
     }
@@ -576,102 +718,47 @@ private fun ArchiveErrorState(
 ) {
     val colors = MaterialTheme.colorScheme
 
-    Box(
+    Surface(
         modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 20.dp, vertical = 24.dp),
-        contentAlignment = Alignment.Center
+            .fillMaxWidth()
+            .padding(vertical = 24.dp),
+        shape = RoundedCornerShape(24.dp),
+        color = colors.errorContainer
     ) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
-            color = colors.errorContainer
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+
+            Icon(
+                imageVector = Icons.Outlined.ErrorOutline,
+                contentDescription = null,
+                tint = colors.onErrorContainer,
+                modifier = Modifier.size(40.dp)
+            )
+
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onErrorContainer,
+                textAlign = TextAlign.Center
+            )
+
+            OutlinedButton(
+                onClick = onRetryClick,
+                shape = RoundedCornerShape(14.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.ErrorOutline,
-                    contentDescription = null,
-                    tint = colors.onErrorContainer,
-                    modifier = Modifier.size(40.dp)
-                )
-
                 Text(
-                    text = message,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onErrorContainer,
-                    textAlign = TextAlign.Center
+                    text = stringResource(
+                        R.string.archive_retry
+                    ),
+                    color = colors.onErrorContainer
                 )
-
-                OutlinedButton(
-                    onClick = onRetryClick,
-                    shape = RoundedCornerShape(14.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Refresh,
-                        contentDescription = null,
-                        tint = colors.onErrorContainer,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = "Try again", color = colors.onErrorContainer)
-                }
             }
         }
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Previews (sample values exist only here, never in app data)
-// ---------------------------------------------------------------------------
-
-@Preview(showBackground = true, heightDp = 800)
-@Composable
-private fun ArchiveScreenEmptyPreview() {
-    Mystiq_FinalTheme {
-        ArchiveScreen(
-            uiState = ArchiveUIState(),
-            onBackClick = {},
-            onDeleteClick = {}
-        )
-    }
-}
-
-@Preview(showBackground = true, heightDp = 800)
-@Composable
-private fun ArchiveScreenWithDataPreview() {
-    Mystiq_FinalTheme {
-        ArchiveScreen(
-            uiState = ArchiveUIState(
-                archivedOutfits = listOf(
-                    ArchivedOutfit(1, "Linen set", "Today", "Casual"),
-                    ArchivedOutfit(2, "Evening look", "Yesterday", "Formal"),
-                    ArchivedOutfit(3, "Beach day", "Last week", "Casual"),
-                    ArchivedOutfit(4, "Office", "Last month")
-                )
-            ),
-            onBackClick = {},
-            onDeleteClick = {}
-        )
-    }
-}
-
-@Preview(showBackground = true, heightDp = 800)
-@Composable
-private fun ArchiveScreenNoResultsPreview() {
-    Mystiq_FinalTheme {
-        ArchiveScreen(
-            uiState = ArchiveUIState(
-                archivedOutfits = listOf(ArchivedOutfit(1, "Linen set", "Today")),
-                searchQuery = "zzz"
-            ),
-            onBackClick = {},
-            onDeleteClick = {}
-        )
     }
 }

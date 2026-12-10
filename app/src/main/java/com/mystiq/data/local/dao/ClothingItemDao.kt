@@ -7,6 +7,14 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.mystiq.data.local.entity.ClothingItemEntity
+import kotlinx.coroutines.flow.Flow
+
+data class HomeClothingRow(
+    val id: Int,
+    val name: String,
+    val category: String,
+    val imageUri: String
+)
 
 @Dao
 interface ClothingItemDao {
@@ -25,5 +33,21 @@ interface ClothingItemDao {
 
     @Query("SELECT * FROM clothing_items WHERE isArchived = 0 ORDER BY id DESC")
     suspend fun getActiveItems(): List<ClothingItemEntity>
-}
 
+    @Query("""
+        SELECT
+            ci.id AS id,
+            ci.name AS name,
+            c.name AS category,
+            ci.imageUri AS imageUri
+        FROM clothing_items AS ci
+        INNER JOIN category AS c
+            ON ci.categoryId = c.categoryId
+        WHERE ci.isArchived = 0
+            AND c.userId = :userId
+        ORDER BY ci.id DESC
+    """)
+    fun observeHomeClothing(
+        userId: Long
+    ): Flow<List<HomeClothingRow>>
+}

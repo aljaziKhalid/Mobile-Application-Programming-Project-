@@ -1,49 +1,79 @@
 package com.mystiq.ui.screens.archive
 
+import androidx.annotation.StringRes
+
 data class ArchivedOutfit(
     val id: Int,
     val name: String,
-    val date: String,
-    // Optional. Category filters are shown only when at least one item has a category.
-    val category: String? = null
-)
+    val date: String = "",
+    val category: String? = null,
+    val categoryNames: List<String> = emptyList()
+) {
+    val allCategories: List<String>
+        get() = (listOfNotNull(category) + categoryNames)
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+}
 
 data class ArchiveUIState(
     val archivedOutfits: List<ArchivedOutfit> = emptyList(),
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val searchQuery: String = "",
-    val selectedCategory: String? = null
+    val selectedCategory: String? = null,
+    val pendingDeleteId: Int? = null,
+    val isDeleting: Boolean = false,
+    @param:StringRes val feedbackMessageRes: Int? = null
 ) {
 
-    /** Distinct, non-blank categories found in the data (empty = no filter chips). */
     val categories: List<String>
         get() = archivedOutfits
-            .mapNotNull { outfit -> outfit.category?.trim() }
-            .filter { category -> category.isNotEmpty() }
+            .flatMap { it.allCategories }
             .distinct()
+            .sorted()
 
-    /** The selected category, or null if it no longer exists in the data. */
     val activeCategory: String?
-        get() = selectedCategory?.takeIf { selected -> selected in categories }
+        get() = selectedCategory?.takeIf {
+            it in categories
+        }
 
     val hasActiveFilters: Boolean
-        get() = searchQuery.isNotBlank() || activeCategory != null
+        get() = searchQuery.isNotBlank() ||
+                activeCategory != null
 
-    /** Archive items after applying the search text and the selected category. */
+    val pendingDeleteOutfit: ArchivedOutfit?
+        get() = archivedOutfits.firstOrNull {
+            it.id == pendingDeleteId
+        }
+
     val filteredOutfits: List<ArchivedOutfit>
         get() {
             val query = searchQuery.trim()
             val category = activeCategory
 
             return archivedOutfits.filter { outfit ->
-                val matchesCategory = category == null ||
-                        outfit.category?.trim() == category
 
-                val matchesQuery = query.isEmpty() ||
-                        outfit.name.contains(query, ignoreCase = true) ||
-                        outfit.date.contains(query, ignoreCase = true) ||
-                        (outfit.category?.contains(query, ignoreCase = true) == true)
+                val matchesCategory =
+                    category == null ||
+                            category in outfit.allCategories
+
+                val matchesQuery =
+                    query.isEmpty() ||
+                            outfit.name.contains(
+                                query,
+                                ignoreCase = true
+                            ) ||
+                            outfit.date.contains(
+                                query,
+                                ignoreCase = true
+                            ) ||
+                            outfit.allCategories.any {
+                                it.contains(
+                                    query,
+                                    ignoreCase = true
+                                )
+                            }
 
                 matchesCategory && matchesQuery
             }

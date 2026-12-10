@@ -1,55 +1,33 @@
 package com.mystiq.ui.screens.home
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Archive
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.CameraAlt
-import androidx.compose.material.icons.outlined.Checkroom
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.Inventory2
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import coil.compose.SubcomposeAsyncImage
+import com.mystiq.R
 import com.mystiq.ui.components.MystiqBottomBar
 import com.mystiq.ui.theme.Mystiq_FinalTheme
 import java.util.Calendar
@@ -62,12 +40,12 @@ fun HomeScreen(
     onArchiveClick: () -> Unit,
     onCameraClick: () -> Unit,
     onProfileClick: () -> Unit,
+    modifier: Modifier = Modifier,
     onHomeClick: () -> Unit = {},
     onAddClick: () -> Unit = onCameraClick,
     onOutfitsClick: () -> Unit = {},
     onRetryClick: () -> Unit = {},
-    onWishlistClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    onWishlistClick: () -> Unit = {}
 ) {
     val colors = MaterialTheme.colorScheme
 
@@ -90,7 +68,7 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(
+            contentPadding = PaddingValues(
                 horizontal = 20.dp,
                 vertical = 16.dp
             ),
@@ -98,7 +76,10 @@ fun HomeScreen(
         ) {
 
             item {
-                HomeHeader(onProfileClick = onProfileClick, onWishlistClick = onWishlistClick)
+                HomeHeader(
+                    onProfileClick = onProfileClick,
+                    onWishlistClick = onWishlistClick
+                )
             }
 
             item {
@@ -106,13 +87,21 @@ fun HomeScreen(
             }
 
             item {
-                Section(title = "Wardrobe summary") {
-                    SummaryRow(uiState = uiState)
+                Section(
+                    title = stringResource(
+                        R.string.home_wardrobe_summary
+                    )
+                ) {
+                    SummaryRow(uiState)
                 }
             }
 
             item {
-                Section(title = "Quick actions") {
+                Section(
+                    title = stringResource(
+                        R.string.home_quick_actions
+                    )
+                ) {
                     QuickActions(
                         onClosetClick = onClosetClick,
                         onVaultClick = onVaultClick,
@@ -123,106 +112,127 @@ fun HomeScreen(
             }
 
             item {
-                Section(title = "Recent fits") {
+                Section(
+                    title = stringResource(
+                        R.string.home_recent_fits
+                    )
+                ) {
                     RecentFitsContent(
                         uiState = uiState,
                         onCameraClick = onCameraClick,
-                        onRetryClick = onRetryClick
+                        onRetryClick = onRetryClick,
+                        onVaultClick = onVaultClick
                     )
                 }
             }
 
-            item {
-                Section(title = "Recently added") {
-                    RecentlyAddedContent(uiState = uiState)
+            if (
+                !uiState.isLoading &&
+                uiState.errorMessage == null
+            ) {
+                item {
+                    Section(
+                        title = stringResource(
+                            R.string.home_recently_added
+                        )
+                    ) {
+                        RecentlyAddedContent(uiState)
+                    }
                 }
             }
         }
     }
 }
 
-// ---------------------------------------------------------------------------
-// Header
-// ---------------------------------------------------------------------------
-
-private fun greetingForNow(): String {
-    val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-    return when (hour) {
-        in 5..11 -> "Good morning"
-        in 12..16 -> "Good afternoon"
-        in 17..21 -> "Good evening"
-        else -> "Welcome back"
-    }
-}
-
 @Composable
-private fun HomeHeader(onProfileClick: () -> Unit, onWishlistClick: () -> Unit) {
+private fun HomeHeader(
+    onProfileClick: () -> Unit,
+    onWishlistClick: () -> Unit
+) {
     val colors = MaterialTheme.colorScheme
-    val greeting = remember { greetingForNow() }
+
+    val greetingRes = when (
+        Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+    ) {
+        in 5..11 -> R.string.home_good_morning
+        in 12..16 -> R.string.home_good_afternoon
+        in 17..21 -> R.string.home_good_evening
+        else -> R.string.home_welcome_back
+    }
 
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Column {
+
+        Column(modifier = Modifier.weight(1f)) {
+
             Text(
-                text = greeting,
+                text = stringResource(greetingRes),
                 style = MaterialTheme.typography.bodyMedium,
-                color = colors.onBackground.copy(alpha = 0.85f)
+                color = colors.onBackground
             )
+
             Text(
-                text = "Mystiq",
+                text = stringResource(R.string.home_title),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
-                color = colors.onBackground
+                color = colors.onBackground,
+                modifier = Modifier.semantics {
+                    heading()
+                }
             )
         }
 
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            // Heart: opens the Wishlist screen
-            Surface(
-                onClick = onWishlistClick,
-                shape = CircleShape,
-                color = colors.surfaceVariant,
-                modifier = Modifier.size(46.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Outlined.FavoriteBorder,
-                        contentDescription = "Wishlist",
-                        tint = colors.onSurfaceVariant
-                    )
-                }
-            }
+        HeaderButton(
+            icon = Icons.Outlined.FavoriteBorder,
+            description = stringResource(
+                R.string.home_wishlist
+            ),
+            onClick = onWishlistClick
+        )
 
-            Surface(
-                onClick = onProfileClick,
-                shape = CircleShape,
-                color = colors.surfaceVariant,
-                modifier = Modifier.size(46.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Outlined.Person,
-                        contentDescription = "Profile",
-                        tint = colors.onSurfaceVariant
-                    )
-                }
-            }
+        HeaderButton(
+            icon = Icons.Outlined.Person,
+            description = stringResource(
+                R.string.home_profile
+            ),
+            onClick = onProfileClick
+        )
+    }
+}
+
+@Composable
+private fun HeaderButton(
+    icon: ImageVector,
+    description: String,
+    onClick: () -> Unit
+) {
+    val colors = MaterialTheme.colorScheme
+
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = colors.surfaceVariant,
+        modifier = Modifier.size(48.dp)
+    ) {
+        Box(
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = description,
+                tint = colors.onSurfaceVariant
+            )
         }
     }
 }
 
-// ---------------------------------------------------------------------------
-// Hero card
-// ---------------------------------------------------------------------------
-
 @Composable
-private fun HeroCard(onCameraClick: () -> Unit) {
+private fun HeroCard(
+    onCameraClick: () -> Unit
+) {
     val colors = MaterialTheme.colorScheme
 
     Surface(
@@ -230,9 +240,9 @@ private fun HeroCard(onCameraClick: () -> Unit) {
         shape = RoundedCornerShape(24.dp),
         color = colors.primary
     ) {
+
         Box(modifier = Modifier.fillMaxWidth()) {
 
-            // Decorative background icon
             Icon(
                 imageVector = Icons.Outlined.Checkroom,
                 contentDescription = null,
@@ -245,22 +255,27 @@ private fun HeroCard(onCameraClick: () -> Unit) {
             )
 
             Column(modifier = Modifier.padding(22.dp)) {
+
                 Text(
-                    text = "Your Digital Wardrobe",
+                    text = stringResource(
+                        R.string.home_hero_title
+                    ),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = colors.onPrimary
                 )
 
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(Modifier.height(6.dp))
 
                 Text(
-                    text = "Scan, organise and style everything you own.",
+                    text = stringResource(
+                        R.string.home_hero_message
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onPrimary.copy(alpha = 0.85f)
+                    color = colors.onPrimary
                 )
 
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(Modifier.height(18.dp))
 
                 Button(
                     onClick = onCameraClick,
@@ -270,15 +285,19 @@ private fun HeroCard(onCameraClick: () -> Unit) {
                         contentColor = colors.primary
                     )
                 ) {
+
                     Icon(
                         imageVector = Icons.Outlined.CameraAlt,
                         contentDescription = null,
                         modifier = Modifier.size(20.dp)
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
+
+                    Spacer(Modifier.width(8.dp))
+
                     Text(
-                        text = "Scan a new piece",
-                        style = MaterialTheme.typography.labelLarge
+                        stringResource(
+                            R.string.home_scan_item
+                        )
                     )
                 }
             }
@@ -286,42 +305,43 @@ private fun HeroCard(onCameraClick: () -> Unit) {
     }
 }
 
-// ---------------------------------------------------------------------------
-// Section wrapper
-// ---------------------------------------------------------------------------
-
 @Composable
 private fun Section(
     title: String,
     content: @Composable () -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onBackground
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.semantics {
+                heading()
+            }
         )
+
         content()
     }
 }
 
-// ---------------------------------------------------------------------------
-// Shared small pieces
-// ---------------------------------------------------------------------------
-
 @Composable
 private fun IconBadge(
     icon: ImageVector,
-    modifier: Modifier = Modifier,
     size: Dp = 40.dp
 ) {
     val colors = MaterialTheme.colorScheme
 
     Box(
-        modifier = modifier
+        modifier = Modifier
             .size(size)
-            .background(colors.tertiaryContainer, CircleShape),
+            .background(
+                colors.tertiaryContainer,
+                CircleShape
+            ),
         contentAlignment = Alignment.Center
     ) {
         Icon(
@@ -333,31 +353,69 @@ private fun IconBadge(
     }
 }
 
-// ---------------------------------------------------------------------------
-// Wardrobe summary
-// ---------------------------------------------------------------------------
-
 @Composable
-private fun SummaryRow(uiState: HomeUiState) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        SummaryCard(
-            icon = Icons.Outlined.Checkroom,
-            value = uiState.clothingCount,
-            label = "Items",
-            modifier = Modifier.weight(1f)
+private fun SummaryRow(
+    uiState: HomeUiState
+) {
+    val fontScale = LocalDensity.current.fontScale
+
+    val statistics = listOf(
+        Triple(
+            Icons.Outlined.Checkroom,
+            uiState.clothingCount,
+            stringResource(R.string.home_items)
+        ),
+        Triple(
+            Icons.Outlined.AutoAwesome,
+            uiState.outfitCount,
+            stringResource(R.string.home_outfits)
+        ),
+        Triple(
+            Icons.Outlined.Archive,
+            uiState.archivedCount,
+            stringResource(R.string.home_archived)
         )
-        SummaryCard(
-            icon = Icons.Outlined.AutoAwesome,
-            value = uiState.outfitCount,
-            label = "Outfits",
-            modifier = Modifier.weight(1f)
-        )
-        SummaryCard(
-            icon = Icons.Outlined.Archive,
-            value = uiState.archivedCount,
-            label = "Archived",
-            modifier = Modifier.weight(1f)
-        )
+    )
+
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+
+        if (maxWidth < 320.dp || fontScale > 1.3f) {
+
+            Column(
+                verticalArrangement =
+                    Arrangement.spacedBy(12.dp)
+            ) {
+                statistics.forEach { (icon, value, label) ->
+
+                    SummaryCard(
+                        icon = icon,
+                        value = value,
+                        label = label,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+
+        } else {
+
+            Row(
+                horizontalArrangement =
+                    Arrangement.spacedBy(12.dp)
+            ) {
+
+                statistics.forEach { (icon, value, label) ->
+
+                    SummaryCard(
+                        icon = icon,
+                        value = value,
+                        label = label,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -375,32 +433,38 @@ private fun SummaryCard(
         shape = RoundedCornerShape(20.dp),
         color = colors.surfaceVariant
     ) {
+
         Column(
             modifier = Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+
             IconBadge(icon = icon, size = 36.dp)
 
-            Column {
-                Text(
-                    text = value?.toString() ?: "–",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.onSurfaceVariant
-                )
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant.copy(alpha = 0.8f)
-                )
-            }
+            Text(
+                text = value?.toString()
+                    ?: stringResource(
+                        R.string.home_unavailable
+                    ),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = colors.onSurfaceVariant
+            )
+
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant
+            )
         }
     }
 }
 
-// ---------------------------------------------------------------------------
-// Quick actions
-// ---------------------------------------------------------------------------
+private data class HomeQuickAction(
+    val icon: ImageVector,
+    val label: String,
+    val onClick: () -> Unit
+)
 
 @Composable
 private fun QuickActions(
@@ -409,34 +473,68 @@ private fun QuickActions(
     onArchiveClick: () -> Unit,
     onCameraClick: () -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            QuickActionCard(
-                icon = Icons.Outlined.Checkroom,
-                label = "Closet",
-                onClick = onClosetClick,
-                modifier = Modifier.weight(1f)
-            )
-            QuickActionCard(
-                icon = Icons.Outlined.Lock,
-                label = "Vault",
-                onClick = onVaultClick,
-                modifier = Modifier.weight(1f)
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            QuickActionCard(
-                icon = Icons.Outlined.Inventory2,
-                label = "Archive",
-                onClick = onArchiveClick,
-                modifier = Modifier.weight(1f)
-            )
-            QuickActionCard(
-                icon = Icons.Outlined.CameraAlt,
-                label = "Camera",
-                onClick = onCameraClick,
-                modifier = Modifier.weight(1f)
-            )
+
+    val fontScale = LocalDensity.current.fontScale
+
+    val actions = listOf(
+        HomeQuickAction(
+            Icons.Outlined.Checkroom,
+            stringResource(R.string.home_closet),
+            onClosetClick
+        ),
+        HomeQuickAction(
+            Icons.Outlined.Lock,
+            stringResource(R.string.home_vault),
+            onVaultClick
+        ),
+        HomeQuickAction(
+            Icons.Outlined.Inventory2,
+            stringResource(R.string.home_archive),
+            onArchiveClick
+        ),
+        HomeQuickAction(
+            Icons.Outlined.CameraAlt,
+            stringResource(R.string.home_camera),
+            onCameraClick
+        )
+    )
+
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+
+        val columnCount =
+            if (maxWidth < 320.dp || fontScale > 1.3f) {
+                1
+            } else {
+                2
+            }
+
+        Column(
+            verticalArrangement =
+                Arrangement.spacedBy(12.dp)
+        ) {
+
+            actions.chunked(columnCount)
+                .forEach { rowActions ->
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement =
+                            Arrangement.spacedBy(12.dp)
+                    ) {
+
+                        rowActions.forEach { action ->
+
+                            QuickActionCard(
+                                icon = action.icon,
+                                label = action.label,
+                                onClick = action.onClick,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
         }
     }
 }
@@ -452,64 +550,106 @@ private fun QuickActionCard(
 
     Surface(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.heightIn(min = 72.dp),
         shape = RoundedCornerShape(20.dp),
         color = colors.surfaceVariant
     ) {
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 16.dp),
+                .padding(
+                    horizontal = 12.dp,
+                    vertical = 16.dp
+                ),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            IconBadge(icon = icon, size = 40.dp)
+
+            IconBadge(icon = icon, size = 36.dp)
 
             Text(
                 text = label,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
-                color = colors.onSurfaceVariant
+                color = colors.onSurfaceVariant,
+                modifier = Modifier.weight(1f)
             )
         }
     }
 }
 
-// ---------------------------------------------------------------------------
-// Recent fits
-// ---------------------------------------------------------------------------
-
 @Composable
 private fun RecentFitsContent(
     uiState: HomeUiState,
     onCameraClick: () -> Unit,
-    onRetryClick: () -> Unit
+    onRetryClick: () -> Unit,
+    onVaultClick: () -> Unit
 ) {
+
     val error = uiState.errorMessage
 
     when {
+
         uiState.isLoading -> {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(120.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground)
-            }
+            HomeLoadingState()
         }
 
         error != null -> {
-            ErrorCard(message = error, onRetryClick = onRetryClick)
+            ErrorCard(
+                message = error,
+                onRetryClick = onRetryClick
+            )
+        }
+
+        uiState.outfitCount == null -> {
+
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant
+            ) {
+
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    horizontalAlignment =
+                        Alignment.CenterHorizontally,
+                    verticalArrangement =
+                        Arrangement.spacedBy(8.dp)
+                ) {
+
+                    Text(
+                        stringResource(
+                            R.string.home_unavailable
+                        )
+                    )
+
+                    TextButton(onClick = onVaultClick) {
+                        Text(
+                            stringResource(
+                                R.string.home_vault
+                            )
+                        )
+                    }
+                }
+            }
         }
 
         uiState.recentOutfits.isEmpty() -> {
-            EmptyRecentFits(onCameraClick = onCameraClick)
+            EmptyRecentFits(
+                onCameraClick = onCameraClick
+            )
         }
 
         else -> {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+
+            LazyRow(
+                horizontalArrangement =
+                    Arrangement.spacedBy(12.dp)
+            ) {
+
                 items(uiState.recentOutfits) { outfit ->
+
                     PreviewCard(
                         icon = Icons.Outlined.AutoAwesome,
                         title = outfit,
@@ -519,6 +659,28 @@ private fun RecentFitsContent(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun HomeLoadingState() {
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+
+        CircularProgressIndicator()
+
+        Text(
+            text = stringResource(
+                R.string.home_loading
+            ),
+            style = MaterialTheme.typography.bodyMedium
+        )
     }
 }
 
@@ -534,6 +696,7 @@ private fun ErrorCard(
         shape = RoundedCornerShape(20.dp),
         color = colors.errorContainer
     ) {
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -541,37 +704,49 @@ private fun ErrorCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+
             Icon(
                 imageVector = Icons.Outlined.ErrorOutline,
                 contentDescription = null,
                 tint = colors.onErrorContainer,
                 modifier = Modifier.size(36.dp)
             )
+
             Text(
                 text = message,
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onErrorContainer,
                 textAlign = TextAlign.Center
             )
+
             OutlinedButton(
                 onClick = onRetryClick,
                 shape = RoundedCornerShape(14.dp)
             ) {
+
                 Icon(
                     imageVector = Icons.Outlined.Refresh,
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                    tint = colors.onErrorContainer
+                    modifier = Modifier.size(18.dp)
                 )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(text = "Try again", color = colors.onErrorContainer)
+
+                Spacer(Modifier.width(8.dp))
+
+                Text(
+                    text = stringResource(
+                        R.string.home_retry
+                    ),
+                    color = colors.onErrorContainer
+                )
             }
         }
     }
 }
 
 @Composable
-private fun EmptyRecentFits(onCameraClick: () -> Unit) {
+private fun EmptyRecentFits(
+    onCameraClick: () -> Unit
+) {
     val colors = MaterialTheme.colorScheme
 
     Surface(
@@ -579,6 +754,7 @@ private fun EmptyRecentFits(onCameraClick: () -> Unit) {
         shape = RoundedCornerShape(20.dp),
         color = colors.surfaceVariant
     ) {
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -586,109 +762,123 @@ private fun EmptyRecentFits(onCameraClick: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            IconBadge(icon = Icons.Outlined.AutoAwesome, size = 56.dp)
+
+            IconBadge(
+                icon = Icons.Outlined.AutoAwesome,
+                size = 56.dp
+            )
 
             Text(
-                text = "No outfits yet",
+                text = stringResource(
+                    R.string.home_no_outfits
+                ),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = colors.onSurfaceVariant
             )
 
             Text(
-                text = "Outfits you create will show up here.\nStart by adding a piece to your wardrobe.",
+                text = stringResource(
+                    R.string.home_no_outfits_message
+                ),
                 style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurfaceVariant.copy(alpha = 0.85f),
+                color = colors.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.height(6.dp))
-
             Button(
                 onClick = onCameraClick,
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = colors.primary,
-                    contentColor = colors.onPrimary
-                )
+                shape = RoundedCornerShape(14.dp)
             ) {
+
                 Icon(
                     imageVector = Icons.Outlined.CameraAlt,
                     contentDescription = null,
                     modifier = Modifier.size(20.dp)
                 )
-                Spacer(modifier = Modifier.width(8.dp))
+
+                Spacer(Modifier.width(8.dp))
+
                 Text(
-                    text = "Scan your first item",
-                    style = MaterialTheme.typography.labelLarge
+                    stringResource(
+                        R.string.home_scan_first_item
+                    )
                 )
             }
         }
     }
 }
 
-// ---------------------------------------------------------------------------
-// Recently added clothing
-// ---------------------------------------------------------------------------
-
 @Composable
-private fun RecentlyAddedContent(uiState: HomeUiState) {
+private fun RecentlyAddedContent(
+    uiState: HomeUiState
+) {
     val colors = MaterialTheme.colorScheme
 
-    when {
-        // The loading spinner is already shown in "Recent fits".
-        uiState.isLoading -> Unit
+    if (uiState.recentItems.isEmpty()) {
 
-        uiState.recentItems.isEmpty() -> {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                color = colors.surfaceVariant
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            color = colors.surfaceVariant
+        ) {
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement =
+                    Arrangement.spacedBy(14.dp)
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    IconBadge(icon = Icons.Outlined.Checkroom, size = 44.dp)
 
-                    Text(
-                        text = "Items you add to your closet will appear here.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.onSurfaceVariant,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
+                IconBadge(
+                    icon = Icons.Outlined.Checkroom,
+                    size = 44.dp
+                )
+
+                Text(
+                    text = stringResource(
+                        R.string.home_no_items
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
             }
         }
 
-        else -> {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(uiState.recentItems, key = { it.id }) { item ->
-                    PreviewCard(
-                        icon = Icons.Outlined.Checkroom,
-                        title = item.name,
-                        subtitle = item.category,
-                        width = 130.dp
-                    )
-                }
+    } else {
+
+        LazyRow(
+            horizontalArrangement =
+                Arrangement.spacedBy(12.dp)
+        ) {
+
+            items(
+                items = uiState.recentItems,
+                key = { it.id }
+            ) { item ->
+
+                PreviewCard(
+                    icon = Icons.Outlined.Checkroom,
+                    title = item.name,
+                    subtitle = item.category,
+                    width = 130.dp,
+                    imageUri = item.imageUri
+                )
             }
         }
     }
 }
 
-/**
- * Rounded preview card with a themed icon placeholder where an image will go
- * once an image-loading library is added to the project.
- */
 @Composable
 private fun PreviewCard(
     icon: ImageVector,
     title: String,
     subtitle: String?,
-    width: Dp
+    width: Dp,
+    imageUri: String? = null
 ) {
     val colors = MaterialTheme.colorScheme
 
@@ -697,7 +887,9 @@ private fun PreviewCard(
         shape = RoundedCornerShape(20.dp),
         color = colors.surfaceVariant
     ) {
+
         Column {
+
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -705,32 +897,51 @@ private fun PreviewCard(
                     .background(colors.tertiaryContainer),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = colors.onTertiaryContainer,
-                    modifier = Modifier.size(40.dp)
-                )
+
+                if (!imageUri.isNullOrBlank()) {
+
+                    SubcomposeAsyncImage(
+                        model = imageUri,
+                        contentDescription = title,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                        loading = {
+                            PreviewPlaceholder(icon)
+                        },
+                        error = {
+                            PreviewPlaceholder(icon)
+                        }
+                    )
+
+                } else {
+
+                    PreviewPlaceholder(icon)
+                }
             }
 
             Column(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+                modifier = Modifier.padding(
+                    horizontal = 12.dp,
+                    vertical = 10.dp
+                )
             ) {
+
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = colors.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
 
                 if (!subtitle.isNullOrBlank()) {
+
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant.copy(alpha = 0.8f),
-                        maxLines = 1,
+                        color = colors.onSurfaceVariant,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -739,16 +950,37 @@ private fun PreviewCard(
     }
 }
 
-// ---------------------------------------------------------------------------
-// Previews (sample values exist only here, never in app data)
-// ---------------------------------------------------------------------------
+@Composable
+private fun PreviewPlaceholder(
+    icon: ImageVector
+) {
+
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onTertiaryContainer,
+            modifier = Modifier.size(40.dp)
+        )
+    }
+}
 
 @Preview(showBackground = true, heightDp = 1000)
 @Composable
 private fun HomeScreenEmptyPreview() {
+
     Mystiq_FinalTheme {
+
         HomeScreen(
-            uiState = HomeUiState(),
+            uiState = HomeUiState(
+                clothingCount = 0,
+                outfitCount = 0,
+                archivedCount = 0
+            ),
             onClosetClick = {},
             onVaultClick = {},
             onArchiveClick = {},
@@ -761,16 +993,35 @@ private fun HomeScreenEmptyPreview() {
 @Preview(showBackground = true, heightDp = 1000)
 @Composable
 private fun HomeScreenWithDataPreview() {
+
     Mystiq_FinalTheme {
+
         HomeScreen(
             uiState = HomeUiState(
-                recentOutfits = listOf("Outfit 1", "Outfit 2"),
                 clothingCount = 12,
                 outfitCount = 3,
                 archivedCount = 1,
+                recentOutfits = listOf(
+                    stringResource(
+                        R.string.home_outfit_name,
+                        1
+                    ),
+                    stringResource(
+                        R.string.home_outfit_name,
+                        2
+                    )
+                ),
                 recentItems = listOf(
-                    HomeClothingPreview(1, "Linen shirt", "Tops"),
-                    HomeClothingPreview(2, "Black jeans", "Bottoms")
+                    HomeClothingPreview(
+                        id = 1,
+                        name = "Linen shirt",
+                        category = "Tops"
+                    ),
+                    HomeClothingPreview(
+                        id = 2,
+                        name = "Black jeans",
+                        category = "Bottoms"
+                    )
                 )
             ),
             onClosetClick = {},
