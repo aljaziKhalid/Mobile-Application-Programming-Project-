@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.activity.compose.BackHandler
 
 @Suppress("UNUSED_PARAMETER")
 @Composable
@@ -14,6 +15,7 @@ fun WishlistRoute(
     viewModel: WishlistViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    BackHandler(onBack = onBackClick)
 
     WishlistScreen(
         uiState = uiState,

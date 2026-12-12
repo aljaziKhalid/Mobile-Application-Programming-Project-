@@ -53,7 +53,7 @@ import com.mystiq.ui.theme.MystiqBackground
 import com.mystiq.ui.theme.MystiqField
 import com.mystiq.ui.theme.MystiqText
 import com.mystiq.ui.theme.Mystiq_FinalTheme
-
+import androidx.compose.foundation.layout.statusBarsPadding
 @Composable
 fun WishlistScreen(
     uiState: WishlistUiState,
@@ -75,6 +75,7 @@ fun WishlistScreen(
         modifier = modifier
             .fillMaxSize()
             .background(MystiqBackground)
+            .statusBarsPadding()
             .padding(horizontal = 20.dp, vertical = 12.dp)
     ) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
