@@ -128,6 +128,8 @@ class MainActivity : ComponentActivity() {
 
                     // User and database
                     currentUserId = currentUserId,
+                    userDao = database.userDao(),
+                    clothingItemDao = database.clothingItemDao(),
                     wearLogDao = database.wearLogDao(),
                     spreadRepository = spreadRepository,
 
@@ -147,7 +149,9 @@ class MainActivity : ComponentActivity() {
                         signInViewModel.resetLoginSuccess()
 
                         navController.navigate(Screen.SignIn.route) {
-                            popUpTo(navController.graph.findStartDestination().id) {
+                            popUpTo(
+                                navController.graph.findStartDestination().id
+                            ) {
                                 inclusive = true
                             }
                             launchSingleTop = true

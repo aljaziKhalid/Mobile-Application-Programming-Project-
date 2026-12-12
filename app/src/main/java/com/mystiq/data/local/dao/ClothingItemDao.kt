@@ -22,6 +22,7 @@ interface ClothingItemDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertItem(item: ClothingItemEntity): Long
 
+
     @Update
     suspend fun updateItem(item: ClothingItemEntity)
 
@@ -47,7 +48,18 @@ interface ClothingItemDao {
             AND c.userId = :userId
         ORDER BY ci.id DESC
     """)
+
     fun observeHomeClothing(
         userId: Long
     ): Flow<List<HomeClothingRow>>
+
+    @Query("""
+        SELECT COUNT(*)
+        FROM clothing_items AS ci
+        INNER JOIN category AS c
+            ON ci.categoryId = c.categoryId
+        WHERE ci.isArchived = 0
+            AND c.userId = :userId
+    """)
+    fun observeActiveItemCountForUser(userId: Long): Flow<Int>
 }

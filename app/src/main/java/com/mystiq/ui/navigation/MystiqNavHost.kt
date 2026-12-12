@@ -27,10 +27,14 @@ import com.mystiq.ui.screens.profile.ProfileRoute
 import com.mystiq.ui.screens.tagging.TaggingRoute
 import com.mystiq.ui.screens.userinfo.UserInfoRoute
 import com.mystiq.ui.screens.wishlist.WishlistRoute
+import com.mystiq.data.local.dao.UserDao
+import com.mystiq.data.local.dao.ClothingItemDao
 
 @Composable
 fun MystiqNavHost(
     currentUserId: Long?,
+    userDao: UserDao,
+    clothingItemDao: ClothingItemDao,
     wearLogDao: WearLogDao,
     navController: NavHostController,
     signInEmail: String,
@@ -334,9 +338,14 @@ fun MystiqNavHost(
             }
         }
 
+
         // Profile
         composable(Screen.Profile.route) {
             ProfileRoute(
+                currentUserId = currentUserId,
+                userDao = userDao,
+                clothingItemDao = clothingItemDao,
+
                 onLogoutClick = {
                     if (onLogout != null) {
                         onLogout()
@@ -349,33 +358,43 @@ fun MystiqNavHost(
                         }
                     }
                 },
+
                 onClosetClick = {
                     navController.navigate(Screen.Closet.route)
                 },
+
                 onWishlistClick = {
                     navController.navigate(Screen.Wishlist.route)
                 },
+
                 onBodyShapeClick = {
                     navController.navigate(Screen.BodyShape.route)
                 },
+
                 onEditProfileClick = {
                     navController.navigate(Screen.UserInfo.route)
                 },
+
                 onSettingsClick = {
                     navController.navigate(Screen.UserInfo.route)
                 },
+
                 onPreferencesClick = {},
+
                 onHomeClick = {
                     navController.navigate(Screen.Home.route)
                 },
+
                 onAddClick = {
                     navController.navigate(Screen.Camera.route)
                 },
+
                 onOutfitsClick = {
                     navController.navigate(Screen.Outfits.route)
                 }
             )
         }
+
 
         // User Info
         composable(Screen.UserInfo.route) {
