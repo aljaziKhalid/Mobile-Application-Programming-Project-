@@ -21,11 +21,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val MystiqCream = Color(0xFFFAF6F0)
-private val MystiqPink = Color(0xFFEEDCE7)
+// Mystiq Theme Colors
+private val MystiqCream = Color(0xFFFFF8E9)
+private val MystiqPink = Color(0xFFF2D9EC)
 private val MystiqPlum = Color(0xFF3B2938)
 private val MystiqRose = Color(0xFF956B7D)
-private val MystiqBorder = Color(0xFFE8DADD)
+private val MystiqBorder = Color(0xFFEBD8E3)
+private val MystiqLightPink = Color(0xFFF5E1EF)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,21 +38,22 @@ fun SpreadScreenContent(
     onWearTrackerClick: () -> Unit
 ) {
     Scaffold(
-        containerColor = MystiqCream,
+        containerColor = MystiqRose,
         topBar = {
             TopAppBar(
                 title = {
                     Column {
                         Text(
-                            text = "Closet spread",
+                            text = "Closet Spread",
                             style = MaterialTheme.typography.headlineSmall,
-                            color = MystiqPlum,
+                            color = MystiqLightPink,
                             fontWeight = FontWeight.Bold
                         )
+
                         Text(
                             text = "Build a balanced look",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MystiqRose
+                            color = MystiqCream
                         )
                     }
                 },
@@ -59,7 +62,7 @@ fun SpreadScreenContent(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = MystiqPlum
+                            tint = MystiqLightPink
                         )
                     }
                 },
@@ -68,12 +71,12 @@ fun SpreadScreenContent(
                         Icon(
                             imageVector = Icons.Default.Home,
                             contentDescription = "Home",
-                            tint = MystiqPlum
+                            tint = MystiqLightPink
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MystiqCream
+                    containerColor = MystiqRose
                 )
             )
         }
@@ -87,17 +90,17 @@ fun SpreadScreenContent(
                 .padding(horizontal = 20.dp, vertical = 12.dp)
         ) {
 
-            // Mannequin area
+            // Style Canvas
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(350.dp)
-                    .clip(RoundedCornerShape(30.dp))
-                    .background(Color.White)
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(MystiqCream)
                     .border(
                         1.dp,
                         MystiqBorder,
-                        RoundedCornerShape(30.dp)
+                        RoundedCornerShape(28.dp)
                     ),
                 contentAlignment = Alignment.Center
             ) {
@@ -128,6 +131,8 @@ fun SpreadScreenContent(
                         fontWeight = FontWeight.Bold
                     )
 
+                    Spacer(modifier = Modifier.height(6.dp))
+
                     Text(
                         text = "Explore your wardrobe and create a look",
                         style = MaterialTheme.typography.bodySmall,
@@ -139,11 +144,11 @@ fun SpreadScreenContent(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Closet statistics
+            // Closet Overview
             Text(
-                text = "Your closet overview",
+                text = "Your Closet Overview",
                 style = MaterialTheme.typography.headlineSmall,
-                color = MystiqPlum,
+                color = MystiqLightPink,
                 fontWeight = FontWeight.Bold
             )
 
@@ -151,7 +156,7 @@ fun SpreadScreenContent(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 SpreadCategoryCard(
                     title = "Shoes",
@@ -166,11 +171,11 @@ fun SpreadScreenContent(
                 )
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 SpreadCategoryCard(
                     title = "Jeans",
@@ -185,33 +190,33 @@ fun SpreadScreenContent(
                 )
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(22.dp))
 
-            // Dominant color card
+            // Dominant Color
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(24.dp))
+                    .clip(RoundedCornerShape(26.dp))
                     .background(MystiqPlum)
                     .padding(22.dp)
             ) {
                 Text(
                     text = "YOUR DOMINANT COLOR",
                     color = MystiqPink,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     letterSpacing = 2.sp,
                     fontWeight = FontWeight.Bold
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(54.dp)
-                            .clip(RoundedCornerShape(16.dp))
+                            .size(58.dp)
+                            .clip(RoundedCornerShape(18.dp))
                             .background(
                                 when (state.dominantColorName.lowercase()) {
                                     "blue" -> Color(0xFF6685A5)
@@ -222,6 +227,11 @@ fun SpreadScreenContent(
                                     else -> MystiqPink
                                 }
                             )
+                            .border(
+                                2.dp,
+                                MystiqPink,
+                                RoundedCornerShape(18.dp)
+                            )
                     )
 
                     Spacer(modifier = Modifier.width(16.dp))
@@ -229,10 +239,12 @@ fun SpreadScreenContent(
                     Column {
                         Text(
                             text = state.dominantColorName,
-                            color = Color.White,
+                            color = MystiqLightPink,
                             fontSize = 22.sp,
                             fontWeight = FontWeight.Bold
                         )
+
+                        Spacer(modifier = Modifier.height(4.dp))
 
                         Text(
                             text = "${state.dominantColorPercentage}% of your wardrobe",
@@ -243,22 +255,23 @@ fun SpreadScreenContent(
                 }
             }
 
-            Spacer(modifier = Modifier.height(22.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-            // Wear tracker button
+            // Wear Tracker Button
             Button(
                 onClick = onWearTrackerClick,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp),
-                shape = RoundedCornerShape(18.dp),
+                    .height(58.dp),
+                shape = RoundedCornerShape(30.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MystiqRose
+                    containerColor = MystiqPink,
+                    contentColor = MystiqPlum
                 )
             ) {
                 Text(
-                    text = "Explore Wear Tracker",
-                    color = Color.White,
+                    text = "Explore Wear Tracker  →",
+                    color = MystiqPlum,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp
                 )
@@ -277,39 +290,41 @@ fun SpreadCategoryCard(
 ) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(22.dp))
-            .background(Color.White)
+            .clip(RoundedCornerShape(24.dp))
+            .background(MystiqCream)
             .border(
                 1.dp,
                 MystiqBorder,
-                RoundedCornerShape(22.dp)
+                RoundedCornerShape(24.dp)
             )
-            .padding(vertical = 20.dp, horizontal = 8.dp),
+            .padding(vertical = 22.dp, horizontal = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = title,
             color = MystiqRose,
             fontSize = 14.sp,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.SemiBold
         )
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         Text(
             text = "$percentage%",
             color = MystiqPlum,
-            fontSize = 25.sp,
+            fontSize = 27.sp,
             fontWeight = FontWeight.Bold
         )
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         LinearProgressIndicator(
-            progress = { (percentage / 100f).coerceIn(0f, 1f) },
+            progress = {
+                (percentage / 100f).coerceIn(0f, 1f)
+            },
             modifier = Modifier
                 .fillMaxWidth(0.8f)
-                .height(5.dp)
+                .height(6.dp)
                 .clip(RoundedCornerShape(10.dp)),
             color = MystiqRose,
             trackColor = MystiqPink

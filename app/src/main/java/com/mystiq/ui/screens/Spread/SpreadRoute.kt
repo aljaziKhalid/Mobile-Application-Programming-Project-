@@ -2,7 +2,6 @@
 package com.mystiq.ui.screens.Spread
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -22,38 +21,39 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 
+// Mystiq Theme Colors
+private val MystiqRose = Color(0xFF956B7D)
+private val MystiqCream = Color(0xFFFFF8E9)
+private val MystiqPink = Color(0xFFF2D9EC)
+private val MystiqPlum = Color(0xFF3B2938)
+private val MystiqSoftPink = Color(0xFFF5E1EF)
 
-
-    @Composable
-    fun SpreadRoute(
-        repository: com.mystiq.data.repository.SpreadRepository,
-        userId: Long,
-        onNavigateBack: () -> Unit = {},
-        onNavigateHome: () -> Unit = {},
-        onNavigateWearTracker: () -> Unit = {}
-    ) {
-        val factory = androidx.compose.runtime.remember(
-            repository,
-            userId
-        ) {
-            SpreadViewModelFactory(repository, userId)
-        }
-
-        val viewModel: SpreadViewModel = viewModel(
-            key = "spread_$userId",
-            factory = factory
-        )
-
-        val state by viewModel.uiState.collectAsState()
-
-        SpreadScreen(
-            state = state,
-            onBackClick = onNavigateBack,
-            onHomeClick = onNavigateHome,
-            onWearTrackerClick = onNavigateWearTracker
-        )
+@Composable
+fun SpreadRoute(
+    repository: com.mystiq.data.repository.SpreadRepository,
+    userId: Long,
+    onNavigateBack: () -> Unit = {},
+    onNavigateHome: () -> Unit = {},
+    onNavigateWearTracker: () -> Unit = {}
+) {
+    val factory = androidx.compose.runtime.remember(repository, userId) {
+        SpreadViewModelFactory(repository, userId)
     }
 
+    val viewModel: SpreadViewModel = viewModel(
+        key = "spread_$userId",
+        factory = factory
+    )
+
+    val state by viewModel.uiState.collectAsState()
+
+    SpreadScreen(
+        state = state,
+        onBackClick = onNavigateBack,
+        onHomeClick = onNavigateHome,
+        onWearTrackerClick = onNavigateWearTracker
+    )
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,6 +64,7 @@ fun SpreadScreen(
     onWearTrackerClick: () -> Unit
 ) {
     Scaffold(
+        containerColor = MystiqRose,
         topBar = {
             TopAppBar(
                 title = {},
@@ -71,7 +72,8 @@ fun SpreadScreen(
                     IconButton(onClick = onBackClick) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = "Back",
+                            tint = MystiqSoftPink
                         )
                     }
                 },
@@ -79,48 +81,49 @@ fun SpreadScreen(
                     IconButton(onClick = onHomeClick) {
                         Icon(
                             imageVector = Icons.Default.Home,
-                            contentDescription = "Home"
+                            contentDescription = "Home",
+                            tint = MystiqSoftPink
                         )
                     }
 
                     IconButton(onClick = {}) {
                         Icon(
                             imageVector = Icons.Default.Add,
-                            contentDescription = "Add"
+                            contentDescription = "Add",
+                            tint = MystiqSoftPink
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White
+                    containerColor = MystiqRose
                 )
             )
         },
         bottomBar = {
-            // Connect the shared BottomBar here if needed.
-        },
-        containerColor = Color(0xFFF7F7F7)
+            // Connect shared BottomBar here if needed.
+        }
     ) { paddingValues ->
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(16.dp),
+                .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
             Text(
                 text = "Your Closet Spread",
-                fontSize = 20.sp,
+                fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.Black
+                color = MystiqSoftPink
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(18.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 SpreadCategoryCard(
                     title = "Shoes",
@@ -135,11 +138,11 @@ fun SpreadScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 SpreadCategoryCard(
                     title = "Jeans",
@@ -154,50 +157,53 @@ fun SpreadScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
-            Box(
+            // Dominant Color
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(120.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFFEAEAEA)),
-                contentAlignment = Alignment.Center
+                    .height(132.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(MystiqPlum)
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
             ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "${state.dominantColorPercentage}%",
-                        fontSize = 32.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.Black
-                    )
+                Text(
+                    text = "${state.dominantColorPercentage}%",
+                    fontSize = 32.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MystiqSoftPink
+                )
 
-                    Text(
-                        text = state.dominantColorName,
-                        fontSize = 16.sp,
-                        color = Color.DarkGray
-                    )
-                }
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    text = state.dominantColorName,
+                    fontSize = 16.sp,
+                    color = MystiqPink
+                )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(18.dp))
 
             Button(
                 onClick = onWearTrackerClick,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp),
-                shape = RoundedCornerShape(12.dp),
+                    .height(56.dp),
+                shape = RoundedCornerShape(24.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.DarkGray
+                    containerColor = MystiqPink,
+                    contentColor = MystiqPlum
                 )
             ) {
                 Text(
                     text = "Wear Tracker",
-                    color = Color.White,
-                    fontSize = 16.sp
+                    color = MystiqPlum,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold
                 )
             }
         }
@@ -210,46 +216,46 @@ fun SpreadCategoryCard(
     percentage: String,
     modifier: Modifier = Modifier
 ) {
-    Box(
+    Column(
         modifier = modifier
-            .height(130.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color.White),
-        contentAlignment = Alignment.Center
+            .height(142.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .background(MystiqCream)
+            .padding(horizontal = 10.dp, vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = title,
-                fontSize = 14.sp,
-                color = Color.Gray
-            )
+        Text(
+            text = title,
+            fontSize = 16.sp,
+            color = MystiqRose,
+            fontWeight = FontWeight.Medium
+        )
 
-            Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(
-                        Color.LightGray,
-                        RoundedCornerShape(8.dp)
-                    )
-            )
+        Box(
+            modifier = Modifier
+                .size(42.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(MystiqPink)
+        )
 
-            Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(9.dp))
 
-            Text(
-                text = percentage,
-                fontWeight = FontWeight.Bold,
-                fontSize = 14.sp
-            )
+        Text(
+            text = percentage,
+            fontWeight = FontWeight.Bold,
+            fontSize = 18.sp,
+            color = MystiqPlum
+        )
 
-            Text(
-                text = "View",
-                fontSize = 12.sp,
-                color = Color.Gray
-            )
-        }
+        Spacer(modifier = Modifier.height(3.dp))
+
+        Text(
+            text = "View",
+            fontSize = 13.sp,
+            color = MystiqRose
+        )
     }
 }
