@@ -18,27 +18,29 @@ class SignUpViewModel(
     val uiState: StateFlow<SignUpUiState> = _uiState.asStateFlow()
 
     fun onFullNameChange(value: String) {
-        _uiState.update { it.copy(fullName = value) }
+        _uiState.update { it.copy(fullName = value, errorMessage = null) }
         validateForm()
     }
 
     fun onUsernameChange(value: String) {
-        _uiState.update { it.copy(username = value) }
+        _uiState.update { it.copy(username = value, errorMessage = null) }
         validateForm()
     }
 
     fun onEmailChange(value: String) {
-        _uiState.update { it.copy(email = value) }
+        _uiState.update { it.copy(email = value, errorMessage = null) }
         validateForm()
     }
 
     fun onPasswordChange(value: String) {
-        _uiState.update { it.copy(password = value) }
+        _uiState.update { it.copy(password = value, errorMessage = null) }
         validateForm()
     }
 
     fun onConfirmPasswordChange(value: String) {
-        _uiState.update { it.copy(confirmPassword = value) }
+        _uiState.update {
+            it.copy(confirmPassword = value, errorMessage = null)
+        }
         validateForm()
     }
 
@@ -73,10 +75,41 @@ class SignUpViewModel(
         }
     }
 
+    private fun getValidationError(state: SignUpUiState): String? {
+        return when {
+            state.fullName.isBlank() ->
+                "Please enter your full name."
+
+            state.username.isBlank() ->
+                "Please enter a username."
+
+            !android.util.Patterns.EMAIL_ADDRESS
+                .matcher(state.email.trim()).matches() ->
+                "Please enter a valid email address."
+
+            state.password.length < 6 ->
+                "Password must be at least 6 characters."
+
+            state.password != state.confirmPassword ->
+                "Passwords do not match."
+
+            else -> null
+        }
+    }
+
     fun signUp() {
         val state = _uiState.value
 
-        if (!state.isSignUpEnabled) return
+        if (state.isLoading || state.isSignUpSuccessful) return
+
+        val validationError = getValidationError(state)
+
+        if (validationError != null) {
+            _uiState.update {
+                it.copy(errorMessage = validationError)
+            }
+            return
+        }
 
         viewModelScope.launch {
             _uiState.update {
@@ -89,7 +122,7 @@ class SignUpViewModel(
             val result = userRepository.registerUser(
                 fullName = state.fullName,
                 username = state.username,
-                email = state.email,
+                email = state.email.trim(),
                 password = state.password
             )
 
@@ -126,7 +159,6 @@ class SignUpViewModel(
         }
     }
 
-    // Reset success state after navigation
     fun resetSignUpSuccess() {
         _uiState.update {
             it.copy(isSignUpSuccessful = false)

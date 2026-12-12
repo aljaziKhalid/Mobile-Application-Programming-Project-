@@ -42,7 +42,8 @@ fun SignInScreen(
     onForgotPasswordClick: () -> Unit,
     onSignInClick: () -> Unit,
     onSignUpClick: () -> Unit,
-    isSignInEnabled: Boolean
+    isSignInEnabled: Boolean,
+    errorMessage: String? = null
 ) {
     var passwordVisible by rememberSaveable {
         mutableStateOf(false)
@@ -61,7 +62,6 @@ fun SignInScreen(
                 .systemBarsPadding()
                 .imePadding()
         ) {
-
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -70,7 +70,6 @@ fun SignInScreen(
                     .padding(horizontal = ScreenPadding),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-
                 Spacer(modifier = Modifier.height(52.dp))
 
                 BrandHeader()
@@ -78,7 +77,7 @@ fun SignInScreen(
                 Spacer(modifier = Modifier.height(42.dp))
 
                 Text(
-                    text = "Welcome Back ",
+                    text = "Welcome Back",
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = colors.onBackground,
@@ -96,17 +95,13 @@ fun SignInScreen(
 
                 Spacer(modifier = Modifier.height(36.dp))
 
-                // Email Field
                 OutlinedTextField(
                     value = email,
                     onValueChange = onEmailChange,
-                    label = {
-                        Text("Email")
-                    },
-                    placeholder = {
-                        Text("Enter your email")
-                    },
+                    label = { Text("Email") },
+                    placeholder = { Text("Enter your email") },
                     singleLine = true,
+                    isError = errorMessage != null,
                     shape = ControlShape,
                     colors = fieldColors,
                     keyboardOptions = KeyboardOptions(
@@ -118,17 +113,13 @@ fun SignInScreen(
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                // Password Field
                 OutlinedTextField(
                     value = password,
                     onValueChange = onPasswordChange,
-                    label = {
-                        Text("Password")
-                    },
-                    placeholder = {
-                        Text("Enter your password")
-                    },
+                    label = { Text("Password") },
+                    placeholder = { Text("Enter your password") },
                     singleLine = true,
+                    isError = errorMessage != null,
                     shape = ControlShape,
                     colors = fieldColors,
                     visualTransformation = if (passwordVisible) {
@@ -154,7 +145,7 @@ fun SignInScreen(
                             }
                         ) {
                             Text(
-                                text = if (passwordVisible) " Hide" else " Show",
+                                text = if (passwordVisible) "Hide" else "Show",
                                 color = colors.primary,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -163,11 +154,21 @@ fun SignInScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
 
+                if (errorMessage != null) {
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Text(
+                        text = errorMessage,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Start,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(20.dp))
             }
 
-            // Bottom Section
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -177,8 +178,6 @@ fun SignInScreen(
                     ),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-
-                // Sign In Button
                 Button(
                     onClick = onSignInClick,
                     enabled = isSignInEnabled,
@@ -208,7 +207,6 @@ fun SignInScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Sign Up
                 Row(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
@@ -292,25 +290,17 @@ private fun signInFieldColors(): TextFieldColors {
     return OutlinedTextFieldDefaults.colors(
         focusedContainerColor = colors.surfaceVariant,
         unfocusedContainerColor = colors.surfaceVariant,
-
-        // Dark text while typing
         focusedTextColor = DarkPurple,
         unfocusedTextColor = DarkPurple,
         disabledTextColor = DarkPurple,
-
-        // Placeholder
         focusedPlaceholderColor = DarkPurple.copy(alpha = 0.55f),
         unfocusedPlaceholderColor = DarkPurple.copy(alpha = 0.55f),
-
-        // Labels
         focusedLabelColor = DarkPurple,
         unfocusedLabelColor = DarkPurple,
-
-        // Borders
         focusedBorderColor = colors.primary,
         unfocusedBorderColor = colors.outlineVariant,
-
-        // Cursor and selection
+        errorBorderColor = colors.error,
+        errorLabelColor = colors.error,
         cursorColor = DarkPurple,
         selectionColors = TextSelectionColors(
             handleColor = DarkPurple,
@@ -331,7 +321,8 @@ private fun SignInScreenPreview() {
             onForgotPasswordClick = {},
             onSignInClick = {},
             onSignUpClick = {},
-            isSignInEnabled = false
+            isSignInEnabled = false,
+            errorMessage = null
         )
     }
 }
@@ -351,7 +342,8 @@ private fun SignInScreenDarkPreview() {
             onForgotPasswordClick = {},
             onSignInClick = {},
             onSignUpClick = {},
-            isSignInEnabled = true
+            isSignInEnabled = true,
+            errorMessage = "Incorrect email or password."
         )
     }
 }

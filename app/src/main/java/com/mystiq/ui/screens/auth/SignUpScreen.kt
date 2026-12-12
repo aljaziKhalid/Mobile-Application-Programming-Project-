@@ -225,6 +225,7 @@ fun SignUpScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
+            // Error Message
             if (uiState.errorMessage != null) {
                 Text(
                     text = "⚠️ ${uiState.errorMessage}",
@@ -238,9 +239,10 @@ fun SignUpScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
+            // Create Account Button
             Button(
                 onClick = onSignUpClick,
-                enabled = uiState.isSignUpEnabled && !uiState.isLoading,
+                enabled = !uiState.isLoading,
                 shape = SignUpShape,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = colors.primary,

@@ -1,3 +1,4 @@
+
 package com.mystiq.ui.navigation
 
 import androidx.compose.runtime.Composable
@@ -26,6 +27,7 @@ import com.mystiq.ui.screens.profile.ProfileRoute
 import com.mystiq.ui.screens.tagging.TaggingRoute
 import com.mystiq.ui.screens.userinfo.UserInfoRoute
 import com.mystiq.ui.screens.wishlist.WishlistRoute
+
 @Composable
 fun MystiqNavHost(
     currentUserId: Long?,
@@ -33,6 +35,7 @@ fun MystiqNavHost(
     navController: NavHostController,
     signInEmail: String,
     signInPassword: String,
+    signInErrorMessage: String?,
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onSignInClick: () -> Unit,
@@ -63,7 +66,8 @@ fun MystiqNavHost(
                 onSignUpClick = {
                     navController.navigate(Screen.SignUp.route)
                 },
-                isSignInEnabled = isSignInEnabled
+                isSignInEnabled = isSignInEnabled,
+                errorMessage = signInErrorMessage
             )
         }
 
@@ -80,7 +84,7 @@ fun MystiqNavHost(
             )
         }
 
-        // Onboarding: Gender -> Body Shape
+        // Onboarding
         composable(Screen.Onboarding.route) {
             MystiqOnboardingNavigation(
                 onFinish = { gender, bodyShape ->
@@ -382,7 +386,7 @@ fun MystiqNavHost(
             )
         }
 
-        // Body Shape (Profile editing)
+        // Body Shape
         composable(Screen.BodyShape.route) {
             BodyShapeRoute(
                 onDone = { bodyShape ->
