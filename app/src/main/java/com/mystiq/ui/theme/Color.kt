@@ -73,4 +73,5 @@ val OnErrorContainerDark = Color(0xFFFFDAD6)
 val MystiqBackground = DustyMauve
 val MystiqField = Cream
 val MystiqText = DeepPlum
+// ---------- End of Mystiq Color Palette ----------
 
