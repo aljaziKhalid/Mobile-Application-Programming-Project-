@@ -46,13 +46,13 @@ fun MystiqNavHost(
     onSignInClick: () -> Unit,
     isSignInEnabled: Boolean,
     spreadRepository: SpreadRepository,
-    signUpViewModel: SignUpViewModel
+    signUpViewModel: SignUpViewModel,
     onOnboardingFinish: (gender: String, bodyShape: String) -> Unit,
     onLogout: (() -> Unit)? = null
 ) {
     var selectedImageUri by remember {
         mutableStateOf<String?>(null)
-    }٥
+    }
 
     NavHost(
         navController = navController,

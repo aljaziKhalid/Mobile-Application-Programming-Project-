@@ -53,7 +53,7 @@ fun ClosetRoute(
         onWearTrackerClick = onWearTrackerClick,
         onCategoriesClick = onCategoriesClick,
         onItemClick = onItemClick,
-        onMarkWornClick = closetViewModel::markItemAsWorn,
+        onMarkWornClick = {},
         onHomeClick = onHomeClick,
         onOutfitsClick = onOutfitsClick,
         onProfileClick = onProfileClick,

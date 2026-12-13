@@ -15,7 +15,8 @@ data class WearTrackerRow(
     val imageUri: String,
     val categoryId: Int,
     val wearCount: Int,
-    val lastWornEpochMillis: Long?
+    val lastWornEpochMillis: Long?,
+    val lastWearLogId: Int?
 )
 
 data class CategoryCountStat(
@@ -32,12 +33,40 @@ data class ColorCountStat(
 @Dao
 interface WearLogDao {
 
+    // Insert a new wear record
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertWearLog(log: WearLogEntity): Long
 
-    @Query("DELETE FROM wear_logs WHERE wearLogId = :wearLogId")
+    // Update the date of an existing wear record
+    @Query("""
+        UPDATE wear_logs
+        SET wornAtEpochMillis = :newDateMillis
+        WHERE wearLogId = :wearLogId
+    """)
+    suspend fun updateWearLogDate(
+        wearLogId: Int,
+        newDateMillis: Long
+    )
+
+    // Delete one specific wear record
+    @Query("""
+        DELETE FROM wear_logs
+        WHERE wearLogId = :wearLogId
+    """)
     suspend fun deleteWearLogById(wearLogId: Int)
 
+    // Clear wear records for one item belonging to one user
+    @Query("""
+        DELETE FROM wear_logs
+        WHERE userId = :userId
+        AND clothingItemId = :itemId
+    """)
+    suspend fun clearWearLogsForItem(
+        userId: Long,
+        itemId: Int
+    )
+
+    // Observe all clothing items and their wear statistics
     @Query("""
         SELECT
             c.id AS clothingItemId,
@@ -46,7 +75,15 @@ interface WearLogDao {
             c.imageUri AS imageUri,
             c.categoryId AS categoryId,
             COUNT(w.wearLogId) AS wearCount,
-            MAX(w.wornAtEpochMillis) AS lastWornEpochMillis
+            MAX(w.wornAtEpochMillis) AS lastWornEpochMillis,
+            (
+                SELECT w2.wearLogId
+                FROM wear_logs w2
+                WHERE w2.clothingItemId = c.id
+                  AND w2.userId = :userId
+                ORDER BY w2.wornAtEpochMillis DESC, w2.wearLogId DESC
+                LIMIT 1
+            ) AS lastWearLogId
         FROM clothing_items c
         INNER JOIN category cat
             ON cat.categoryId = c.categoryId
@@ -62,6 +99,7 @@ interface WearLogDao {
         userId: Long
     ): Flow<List<WearTrackerRow>>
 
+    // Observe items not worn during the specified period
     @Query("""
         SELECT
             c.id AS clothingItemId,
@@ -70,7 +108,15 @@ interface WearLogDao {
             c.imageUri AS imageUri,
             c.categoryId AS categoryId,
             COUNT(w.wearLogId) AS wearCount,
-            MAX(w.wornAtEpochMillis) AS lastWornEpochMillis
+            MAX(w.wornAtEpochMillis) AS lastWornEpochMillis,
+            (
+                SELECT w2.wearLogId
+                FROM wear_logs w2
+                WHERE w2.clothingItemId = c.id
+                  AND w2.userId = :userId
+                ORDER BY w2.wornAtEpochMillis DESC, w2.wearLogId DESC
+                LIMIT 1
+            ) AS lastWearLogId
         FROM clothing_items c
         INNER JOIN category cat
             ON cat.categoryId = c.categoryId
@@ -88,6 +134,7 @@ interface WearLogDao {
         thresholdMillis: Long
     ): Flow<List<WearTrackerRow>>
 
+    // Observe clothing counts by category
     @Query("""
         SELECT
             cat.categoryId AS categoryId,
@@ -104,6 +151,7 @@ interface WearLogDao {
         userId: Long
     ): Flow<List<CategoryCountStat>>
 
+    // Observe clothing counts by color
     @Query("""
         SELECT
             c.color AS color,
