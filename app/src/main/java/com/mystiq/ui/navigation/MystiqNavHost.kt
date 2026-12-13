@@ -30,6 +30,7 @@ import com.mystiq.ui.screens.wishlist.WishlistRoute
 import com.mystiq.data.local.dao.UserDao
 import com.mystiq.data.local.dao.ClothingItemDao
 
+
 @Composable
 fun MystiqNavHost(
     currentUserId: Long?,
@@ -45,13 +46,13 @@ fun MystiqNavHost(
     onSignInClick: () -> Unit,
     isSignInEnabled: Boolean,
     spreadRepository: SpreadRepository,
-    signUpViewModel: SignUpViewModel,
+    signUpViewModel: SignUpViewModel
     onOnboardingFinish: (gender: String, bodyShape: String) -> Unit,
     onLogout: (() -> Unit)? = null
 ) {
     var selectedImageUri by remember {
         mutableStateOf<String?>(null)
-    }
+    }٥
 
     NavHost(
         navController = navController,
@@ -139,32 +140,43 @@ fun MystiqNavHost(
         }
 
         // Closet
+// Closet
         composable(Screen.Closet.route) {
-            ClosetRoute(
-                onBackClick = {
-                    navController.popBackStack()
-                },
-                onAddItemClick = {
-                    navController.navigate(Screen.Camera.route)
-                },
-                onStatsClick = {
-                    navController.navigate(Screen.Spread.route)
-                },
-                onWearTrackerClick = {
-                    navController.navigate(Screen.WearTracker.route)
-                },
-                onCategoriesClick = {},
-                onItemClick = {},
-                onHomeClick = {
-                    navController.navigate(Screen.Home.route)
-                },
-                onProfileClick = {
-                    navController.navigate(Screen.Profile.route)
-                },
-                onOutfitsClick = {
-                    navController.navigate(Screen.Outfits.route)
-                }
-            )
+            val userId = currentUserId
+
+            if (userId != null) {
+                ClosetRoute(
+                    clothingItemDao = clothingItemDao,
+                    wearLogDao = wearLogDao,
+                    userId = userId,
+
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onAddItemClick = {
+                        navController.navigate(Screen.Camera.route)
+                    },
+                    onStatsClick = {
+                        navController.navigate(Screen.Spread.route)
+                    },
+                    onWearTrackerClick = {
+                        navController.navigate(Screen.WearTracker.route)
+                    },
+                    onCategoriesClick = {},
+                    onItemClick = {},
+                    onHomeClick = {
+                        navController.navigate(Screen.Home.route)
+                    },
+                    onProfileClick = {
+                        navController.navigate(Screen.Profile.route)
+                    },
+                    onOutfitsClick = {
+                        navController.navigate(Screen.Outfits.route)
+                    }
+                )
+            } else {
+                RedirectToSignIn(navController)
+            }
         }
 
         // Wear Tracker

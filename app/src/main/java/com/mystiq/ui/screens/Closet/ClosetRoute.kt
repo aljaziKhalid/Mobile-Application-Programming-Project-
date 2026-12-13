@@ -1,15 +1,22 @@
+
 package com.mystiq.ui.screens.closet
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.remember
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.mystiq.data.local.dao.ClothingItemDao
+import com.mystiq.data.local.dao.WearLogDao
 
 @Composable
 fun ClosetRoute(
-    onBackClick: () -> Unit,           // back arrow / system back -> home
-    onAddItemClick: () -> Unit,        // "+" button and "Scan your first item" -> camera
+    clothingItemDao: ClothingItemDao,
+    wearLogDao: WearLogDao,
+    userId: Long,
+    onBackClick: () -> Unit,
+    onAddItemClick: () -> Unit,
     onStatsClick: () -> Unit,
     onWearTrackerClick: () -> Unit,
     onCategoriesClick: () -> Unit,
@@ -17,24 +24,36 @@ fun ClosetRoute(
     onHomeClick: () -> Unit,
     onProfileClick: () -> Unit,
     onOutfitsClick: () -> Unit = {},
-    onWishlistClick: () -> Unit = {},  // heart button -> wishlist
-    viewModel: ClosetViewModel = viewModel()
+    onWishlistClick: () -> Unit = {}
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val factory = remember(clothingItemDao, wearLogDao, userId) {
+        ClosetViewModelFactory(
+            clothingItemDao,
+            wearLogDao,
+            userId
+        )
+    }
 
-    // System back button also returns to Home
+    val closetViewModel: ClosetViewModel = viewModel(
+        key = "closet_$userId",
+        factory = factory
+    )
+
+    val uiState by closetViewModel.uiState.collectAsState()
+
     BackHandler(onBack = onBackClick)
 
     ClosetScreen(
         uiState = uiState,
         onBackClick = onBackClick,
-        onSearchQueryChange = viewModel::onSearchQueryChange,
-        onRetryClick = viewModel::loadItems,
+        onSearchQueryChange = closetViewModel::onSearchQueryChange,
+        onRetryClick = closetViewModel::loadItems,
         onAddItemClick = onAddItemClick,
         onStatsClick = onStatsClick,
         onWearTrackerClick = onWearTrackerClick,
         onCategoriesClick = onCategoriesClick,
         onItemClick = onItemClick,
+        onMarkWornClick = closetViewModel::markItemAsWorn,
         onHomeClick = onHomeClick,
         onOutfitsClick = onOutfitsClick,
         onProfileClick = onProfileClick,
