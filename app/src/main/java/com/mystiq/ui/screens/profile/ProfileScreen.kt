@@ -24,8 +24,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.mystiq.ui.components.MystiqBottomBar
+import com.mystiq.ui.theme.Mystiq_FinalTheme
 
 private val CardShape = RoundedCornerShape(22.dp)
 private val DarkPurple = Color(0xFF382D38)
@@ -402,4 +404,26 @@ private fun OptionDivider() {
             alpha = 0.6f
         )
     )
+}
+
+@Preview(showBackground = true)
+@Composable
+fun ProfileScreenPreview() {
+    Mystiq_FinalTheme {
+        ProfileScreen(
+            uiState = ProfileUiState(
+                username = "Jane Doe",
+                email = "jane.doe@example.com",
+                closetItemsCount = 42,
+                bodyShape = "Hourglass",
+                isLoading = false
+            ),
+            onEditProfileClick = {},
+            onBodyShapeClick = {},
+            onSettingsClick = {},
+            onPreferencesClick = {},
+            onLogoutClick = {},
+            onClosetClick = {}
+        )
+    }
 }
