@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.mystiq.R
 import com.mystiq.data.local.DatabaseProvider
+import com.mystiq.data.local.dao.OutfitDao
 import com.mystiq.data.repository.HomeRepository
 import com.mystiq.data.repository.OutfitRepository
 import com.mystiq.data.session.SessionManager
@@ -21,6 +22,7 @@ import kotlinx.coroutines.launch
 class HomeViewModel(
     private val repository: HomeRepository,
     private val outfitRepository: OutfitRepository,
+    private val outfitDao: OutfitDao,
     context: Context
 ) : ViewModel() {
 
@@ -92,13 +94,27 @@ class HomeViewModel(
                                 )
                             }
 
+                        val clothingById = clothing.associateBy { it.id }
+
                         val recentOutfits = savedOutfits
                             .take(RECENT_OUTFITS_LIMIT)
                             .map { outfit ->
 
-                                appContext.getString(
-                                    R.string.home_outfit_name,
-                                    outfit.outfitId
+                                val itemIds = outfitDao.getOutfitClothingIds(
+                                    outfitId = outfit.outfitId,
+                                    userId = userId
+                                )
+
+                                HomeOutfitPreview(
+                                    id = outfit.outfitId,
+                                    name = appContext.getString(
+                                        R.string.home_outfit_name,
+                                        outfit.outfitId
+                                    ),
+                                    imageUris = itemIds.mapNotNull {
+                                        clothingById[it]
+                                    }.map { it.imageUri },
+                                    itemCount = itemIds.size
                                 )
                             }
 
@@ -158,15 +174,16 @@ class HomeViewModelFactory(
             )
         ) {
 
-            val outfitRepository = OutfitRepository(
-                DatabaseProvider
-                    .getDatabase(context.applicationContext)
-                    .outfitDao()
-            )
+            val outfitDao = DatabaseProvider
+                .getDatabase(context.applicationContext)
+                .outfitDao()
+
+            val outfitRepository = OutfitRepository(outfitDao)
 
             return HomeViewModel(
                 repository = repository,
                 outfitRepository = outfitRepository,
+                outfitDao = outfitDao,
                 context = context
             ) as T
         }

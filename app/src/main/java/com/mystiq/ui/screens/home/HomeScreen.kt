@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.SubcomposeAsyncImage
 import com.mystiq.R
 import com.mystiq.ui.components.MystiqBottomBar
+import com.mystiq.ui.components.OutfitCollage
 import com.mystiq.ui.theme.Mystiq_FinalTheme
 import java.util.Calendar
 
@@ -121,7 +122,8 @@ fun HomeScreen(
                         uiState = uiState,
                         onCameraClick = onCameraClick,
                         onRetryClick = onRetryClick,
-                        onVaultClick = onVaultClick
+                        onVaultClick = onVaultClick,
+                        onOutfitClick = onOutfitsClick
                     )
                 }
             }
@@ -584,7 +586,8 @@ private fun RecentFitsContent(
     uiState: HomeUiState,
     onCameraClick: () -> Unit,
     onRetryClick: () -> Unit,
-    onVaultClick: () -> Unit
+    onVaultClick: () -> Unit,
+    onOutfitClick: () -> Unit
 ) {
 
     val error = uiState.errorMessage
@@ -648,13 +651,15 @@ private fun RecentFitsContent(
                     Arrangement.spacedBy(12.dp)
             ) {
 
-                items(uiState.recentOutfits) { outfit ->
+                items(
+                    items = uiState.recentOutfits,
+                    key = { it.id }
+                ) { outfit ->
 
-                    PreviewCard(
-                        icon = Icons.Outlined.AutoAwesome,
-                        title = outfit,
-                        subtitle = null,
-                        width = 150.dp
+                    OutfitPreviewCard(
+                        outfit = outfit,
+                        width = 150.dp,
+                        onClick = onOutfitClick
                     )
                 }
             }
@@ -951,6 +956,47 @@ private fun PreviewCard(
 }
 
 @Composable
+private fun OutfitPreviewCard(
+    outfit: HomeOutfitPreview,
+    width: Dp,
+    onClick: () -> Unit
+) {
+    val colors = MaterialTheme.colorScheme
+
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.width(width),
+        shape = RoundedCornerShape(20.dp),
+        color = colors.surfaceVariant
+    ) {
+
+        Column {
+
+            OutfitCollage(
+                imageUris = outfit.imageUris,
+                totalCount = outfit.itemCount,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(130.dp)
+            )
+
+            Text(
+                text = outfit.name,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(
+                    horizontal = 12.dp,
+                    vertical = 10.dp
+                )
+            )
+        }
+    }
+}
+
+@Composable
 private fun PreviewPlaceholder(
     icon: ImageVector
 ) {
@@ -1002,13 +1048,23 @@ private fun HomeScreenWithDataPreview() {
                 outfitCount = 3,
                 archivedCount = 1,
                 recentOutfits = listOf(
-                    stringResource(
-                        R.string.home_outfit_name,
-                        1
+                    HomeOutfitPreview(
+                        id = 1,
+                        name = stringResource(
+                            R.string.home_outfit_name,
+                            1
+                        ),
+                        imageUris = listOf(null, null),
+                        itemCount = 2
                     ),
-                    stringResource(
-                        R.string.home_outfit_name,
-                        2
+                    HomeOutfitPreview(
+                        id = 2,
+                        name = stringResource(
+                            R.string.home_outfit_name,
+                            2
+                        ),
+                        imageUris = listOf(null, null, null),
+                        itemCount = 3
                     )
                 ),
                 recentItems = listOf(
