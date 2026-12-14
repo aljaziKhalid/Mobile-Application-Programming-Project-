@@ -2,116 +2,87 @@
 package com.mystiq.ui.screens.WareTracker
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.outlined.Checkroom
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.mystiq.ui.components.MystiqBottomBar
-
-private val CardShape = RoundedCornerShape(20.dp)
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WearTrackerScreen(
-    state: WearTrackerUiState,
+    uiState: WearTrackerUiState,
     onBackClick: () -> Unit,
-    onHomeClick: () -> Unit = {},
-    onClosetClick: () -> Unit = {},
-    onAddClick: () -> Unit = {},
-    onOutfitsClick: () -> Unit = {},
-    onProfileClick: () -> Unit = {}
+    onEditDate: (WearItem, String) -> Unit,
+    onDeleteRecord: (WearItem) -> Unit,
+    onResetTracking: (WearItem) -> Unit,
+    onClearMessage: () -> Unit,
+    onHomeClick: () -> Unit,
+    onClosetClick: () -> Unit,
+    onAddClick: () -> Unit,
+    onOutfitsClick: () -> Unit,
+    onProfileClick: () -> Unit
 ) {
-    val colors = MaterialTheme.colorScheme
+    val snackbarHostState = remember { SnackbarHostState() }
 
-    var showUnderusedOnly by rememberSaveable {
-        mutableStateOf(false)
-    }
-
-    var ascending by rememberSaveable {
-        mutableStateOf(false)
-    }
-
-    val displayedItems = remember(
-        state.items,
-        showUnderusedOnly,
-        ascending
-    ) {
-        val filtered = if (showUnderusedOnly) {
-            state.items.filter { it.isAlert }
-        } else {
-            state.items
-        }
-
-        if (ascending) {
-            filtered.sortedBy { it.wearTimes }
-        } else {
-            filtered.sortedByDescending { it.wearTimes }
+    LaunchedEffect(uiState.message) {
+        uiState.message?.let {
+            snackbarHostState.showSnackbar(it)
+            onClearMessage()
         }
     }
 
     Scaffold(
-        containerColor = colors.background,
-
         topBar = {
             TopAppBar(
-                title = {
-                    Text(
-                        text = "Wear Tracker",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = colors.onBackground
-                    )
-                },
+                title = { Text("Wear Tracker") },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
-                            tint = colors.onSurfaceVariant
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back"
                         )
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = colors.background
-                )
+                }
             )
         },
-
+        snackbarHost = {
+            SnackbarHost(snackbarHostState)
+        },
         bottomBar = {
             MystiqBottomBar(
                 selectedTab = "closet",
@@ -122,255 +93,224 @@ fun WearTrackerScreen(
                 onProfileClick = onProfileClick
             )
         }
+    ) { innerPadding ->
 
-    ) { paddingValues ->
+        if (uiState.items.isEmpty()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Icon(
+                    Icons.Outlined.Checkroom,
+                    contentDescription = null
+                )
+                Text("No clothing items to track yet.")
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                item {
+                    Text(
+                        text = "Track how often you wear your clothes.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(vertical = 12.dp)
+                    )
+                }
 
+                items(
+                    items = uiState.items,
+                    key = { it.id }
+                ) { item ->
+                    WearItemCard(
+                        item = item,
+                        onEditDate = onEditDate,
+                        onDeleteRecord = onDeleteRecord,
+                        onResetTracking = onResetTracking
+                    )
+                }
+
+                item {
+                    Spacer(Modifier.padding(bottom = 12.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WearItemCard(
+    item: WearItem,
+    onEditDate: (WearItem, String) -> Unit,
+    onDeleteRecord: (WearItem) -> Unit,
+    onResetTracking: (WearItem) -> Unit
+) {
+    var showEditDialog by remember(item.id) { mutableStateOf(false) }
+    var showDeleteDialog by remember(item.id) { mutableStateOf(false) }
+    var showResetDialog by remember(item.id) { mutableStateOf(false) }
+    var dateText by remember(item.id, item.lastWorn) {
+        mutableStateOf(item.lastWorn)
+    }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        )
+    ) {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(horizontal = 20.dp, vertical = 12.dp)
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-
-            // Heading, sort toggle and filter
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                Icon(
+                    Icons.Outlined.Checkroom,
+                    contentDescription = null,
+                    modifier = Modifier.padding(end = 12.dp)
+                )
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Clothing history",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = colors.onBackground
+                        text = item.name,
+                        style = MaterialTheme.typography.titleMedium
                     )
 
-                    IconButton(
-                        onClick = {
-                            ascending = !ascending
-                        }
-                    ) {
-                        Icon(
-                            imageVector = if (ascending) {
-                                Icons.Filled.ArrowUpward
-                            } else {
-                                Icons.Filled.ArrowDownward
-                            },
-                            contentDescription = if (ascending) {
-                                "Sorted: least worn first"
-                            } else {
-                                "Sorted: most worn first"
-                            },
-                            tint = colors.primary
-                        )
-                    }
+                    Text(
+                        text = if (item.isAlert) {
+                            "Needs attention"
+                        } else {
+                            "Recently worn"
+                        },
+                        color = if (item.isAlert) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.primary
+                        },
+                        style = MaterialTheme.typography.bodySmall
+                    )
                 }
+            }
 
-                FilterChip(
-                    selected = showUnderusedOnly,
+            Text("Times worn: ${item.wearTimes}")
+
+            Text("Last worn: ${item.lastWorn}")
+
+            Button(
+                onClick = { showEditDialog = true },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = item.lastWearLogId != null
+            ) {
+                Text("Edit Last Worn Date")
+            }
+
+            OutlinedButton(
+                onClick = { showDeleteDialog = true },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = item.lastWearLogId != null
+            ) {
+                Text("Delete Last Record")
+            }
+
+            OutlinedButton(
+                onClick = { showResetDialog = true },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Reset Tracking")
+            }
+        }
+    }
+
+    if (showEditDialog) {
+        AlertDialog(
+            onDismissRequest = { showEditDialog = false },
+            title = { Text("Edit Last Worn Date") },
+            text = {
+                Column {
+                    Text("Enter date in this format: 14 Dec 2026")
+                    OutlinedTextField(
+                        value = dateText,
+                        onValueChange = { dateText = it },
+                        label = { Text("Date") },
+                        singleLine = true
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
                     onClick = {
-                        showUnderusedOnly = !showUnderusedOnly
-                    },
-                    label = {
-                        Text("Underused only")
-                    },
-                    shape = RoundedCornerShape(12.dp),
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = colors.primaryContainer,
-                        selectedLabelColor = colors.onPrimaryContainer
-                    )
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Table headings
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = "Item",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = colors.onSurfaceVariant
-                )
-
-                Text(
-                    text = "Wear Times",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = colors.onSurfaceVariant
-                )
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // Items or empty state
-            if (displayedItems.isEmpty()) {
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "No clothing data available yet",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.onSurfaceVariant,
-                        textAlign = TextAlign.Center
-                    )
-                }
-
-            } else {
-
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(
-                        items = displayedItems,
-                        key = { it.name }
-                    ) { item ->
-                        WearItemCard(item = item)
+                        onEditDate(item, dateText)
+                        showEditDialog = false
                     }
+                ) {
+                    Text("Save")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showEditDialog = false }) {
+                    Text("Cancel")
                 }
             }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            RediscoverCard()
-        }
+        )
     }
-}
 
-@Composable
-private fun RediscoverCard() {
-    val colors = MaterialTheme.colorScheme
-
-    Surface(
-        shape = CardShape,
-        color = colors.primaryContainer,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
-            Text(
-                text = "Rediscover Your Closet",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = colors.onPrimaryContainer
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = "Style your underused items in a new outfit",
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onPrimaryContainer.copy(alpha = 0.8f)
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                text = "Style underused outfits 🧥",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = colors.primary
-            )
-        }
-    }
-}
-
-@Composable
-fun WearItemCard(item: WearItem) {
-    val colors = MaterialTheme.colorScheme
-
-    Surface(
-        shape = CardShape,
-        color = colors.surfaceVariant.copy(alpha = 0.5f),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier.padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-
-            // Thumbnail
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = colors.surface,
-                modifier = Modifier.size(64.dp)
-            ) {
-                Box(
-                    contentAlignment = Alignment.Center
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text("Delete Last Record?") },
+            text = {
+                Text("This will delete the most recent wear record for ${item.name}.")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onDeleteRecord(item)
+                        showDeleteDialog = false
+                    }
                 ) {
-                    if (item.image.isNotBlank()) {
-                        Text(
-                            text = item.image,
-                            style = MaterialTheme.typography.headlineLarge
-                        )
-                    }
+                    Text("Delete")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = false }) {
+                    Text("Cancel")
                 }
             }
+        )
+    }
 
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(
-                    text = item.name,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = colors.onSurface
-                )
-
-                Spacer(modifier = Modifier.height(2.dp))
-
-                Text(
-                    text = "Last worn: ${item.lastWorn}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant
-                )
-
-                if (item.isAlert) {
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = colors.tertiaryContainer
-                    ) {
-                        Text(
-                            text = "Not worn in 30+ days",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.onTertiaryContainer,
-                            modifier = Modifier.padding(
-                                horizontal = 8.dp,
-                                vertical = 3.dp
-                            )
-                        )
+    if (showResetDialog) {
+        AlertDialog(
+            onDismissRequest = { showResetDialog = false },
+            title = { Text("Reset Tracking?") },
+            text = {
+                Text("All wear records for ${item.name} will be deleted. This cannot be undone.")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onResetTracking(item)
+                        showResetDialog = false
                     }
+                ) {
+                    Text("Reset")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetDialog = false }) {
+                    Text("Cancel")
                 }
             }
-
-            Text(
-                text = item.wearTimes.toString(),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = if (item.isAlert) {
-                    colors.tertiary
-                } else {
-                    colors.onSurface
-                },
-                modifier = Modifier.padding(horizontal = 8.dp)
-            )
-        }
+        )
     }
 }
