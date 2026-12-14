@@ -24,7 +24,7 @@ data class ClosetItemUi(
  * On top of that, the outfit builder keeps its own state:
  *  - outfitItems: the items the user has dragged into the outfit drop zone
  *  - isSavingOutfit: true while the outfit is being written to Room
- *  - snackbarMessage: a one-shot message ("Outfit saved", errors, ...)
+ *  - snackbarMessage: a one-shot message ("Outfit saved", errors, ...)..
  */
 data class ClosetUiState(
     val isLoading: Boolean = true,

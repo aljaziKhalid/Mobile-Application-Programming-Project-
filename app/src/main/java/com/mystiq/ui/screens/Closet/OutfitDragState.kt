@@ -9,7 +9,7 @@ import androidx.compose.ui.geometry.Rect
 
 /**
  * Holds the state of one in-progress drag from the clothing grid to the outfit drop zone.
- *
+ *.
  * All positions are in ROOT coordinates, so the grid card, the drop zone and the floating
  * "ghost" image can all be compared with each other regardless of where they sit on screen.
  */
