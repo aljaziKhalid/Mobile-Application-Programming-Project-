@@ -7,6 +7,7 @@ import com.mystiq.data.local.dao.UserDao
 import com.mystiq.data.local.dao.UserProfileDao
 import com.mystiq.data.local.entity.UserEntity
 import com.mystiq.data.local.entity.UserProfileEntity
+import kotlinx.coroutines.flow.first
 
 class UserRepository(
     private val database: MystiqDatabase,
@@ -81,5 +82,22 @@ class UserRepository(
         )
 
         return if (isPasswordCorrect) user else null
+    }
+    suspend fun updateProfileChoices(
+        userId: Long,
+        gender: String?,
+        bodyShape: String?
+    ) {
+        val profile = userProfileDao
+            .getProfileByUserId(userId)
+            .first()
+            ?: throw IllegalStateException("User profile not found")
+
+        userProfileDao.updateProfile(
+            profile.copy(
+                gender = gender?.takeIf { it.isNotBlank() } ?: profile.gender,
+                bodyShape = bodyShape?.takeIf { it.isNotBlank() } ?: profile.bodyShape
+            )
+        )
     }
 }

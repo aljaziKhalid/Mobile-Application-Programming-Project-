@@ -26,6 +26,9 @@ import com.mystiq.ui.screens.auth.AuthViewModelFactory
 import com.mystiq.ui.screens.auth.SignInViewModel
 import com.mystiq.ui.screens.auth.SignUpViewModel
 import com.mystiq.ui.theme.Mystiq_FinalTheme
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 
 class MainActivity : ComponentActivity() {
 
@@ -70,7 +73,7 @@ class MainActivity : ComponentActivity() {
                         userProfileDao = database.userProfileDao()
                     )
                 }
-
+                val scope = rememberCoroutineScope()
                 // Authentication ViewModel Factory
                 val authViewModelFactory = remember(userRepository) {
                     AuthViewModelFactory(userRepository)
@@ -95,10 +98,26 @@ class MainActivity : ComponentActivity() {
                     val userId = signInUiState.userId
 
                     if (signInUiState.isLoginSuccessful && userId != null) {
-
                         SessionManager.login(userId)
 
-                        navController.navigate(Screen.Onboarding.route) {
+                        val profile = database.userProfileDao()
+                            .getProfileByUserId(userId)
+                            .first()
+                        android.util.Log.d(
+                            "LOGIN_CHECK",
+                            "userId=$userId, gender=${profile?.gender}, bodyShape=${profile?.bodyShape}"
+                        )
+                        val destination =
+                            if (
+                                !profile?.gender.isNullOrBlank() &&
+                                !profile?.bodyShape.isNullOrBlank()
+                            ) {
+                                Screen.Home.route
+                            } else {
+                                Screen.Onboarding.route
+                            }
+
+                        navController.navigate(destination) {
                             popUpTo(Screen.SignIn.route) {
                                 inclusive = true
                             }
@@ -137,7 +156,29 @@ class MainActivity : ComponentActivity() {
                     onOnboardingFinish = { gender, bodyShape ->
                         selectedGender = gender
                         selectedBodyShape = bodyShape
+
+                        val userId = signInUiState.userId
+                            ?: currentUserId
+                            ?: throw IllegalStateException("User is not logged in")
+
+                        userRepository.updateProfileChoices(
+                            userId = userId,
+                            gender = gender,
+                            bodyShape = bodyShape
+                        )
+                        val savedProfile = database.userProfileDao()
+                            .getProfileByUserId(userId)
+                            .first()
+                        android.util.Log.d(
+                            "LOGIN_CHECK",
+                            "userId=$userId, gender=${savedProfile?.gender}, bodyShape=${savedProfile?.bodyShape}"
+                        )
+                        android.util.Log.d(
+                            "PROFILE_SAVE",
+                            "gender=${savedProfile?.gender}, bodyShape=${savedProfile?.bodyShape}"
+                        )
                     },
+
 
                     // Logout
                     onLogout = {

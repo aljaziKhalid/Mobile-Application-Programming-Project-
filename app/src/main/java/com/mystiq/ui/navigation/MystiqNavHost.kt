@@ -29,6 +29,8 @@ import com.mystiq.ui.screens.userinfo.UserInfoRoute
 import com.mystiq.ui.screens.wishlist.WishlistRoute
 import com.mystiq.data.local.dao.UserDao
 import com.mystiq.data.local.dao.ClothingItemDao
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 
 
 @Composable
@@ -47,13 +49,13 @@ fun MystiqNavHost(
     isSignInEnabled: Boolean,
     spreadRepository: SpreadRepository,
     signUpViewModel: SignUpViewModel,
-    onOnboardingFinish: (gender: String, bodyShape: String) -> Unit,
+    onOnboardingFinish: suspend (gender: String, bodyShape: String) -> Unit,
     onLogout: (() -> Unit)? = null
 ) {
     var selectedImageUri by remember {
         mutableStateOf<String?>(null)
     }
-
+    val scope = rememberCoroutineScope()
     NavHost(
         navController = navController,
         startDestination = Screen.SignIn.route
@@ -93,11 +95,18 @@ fun MystiqNavHost(
         composable(Screen.Onboarding.route) {
             MystiqOnboardingNavigation(
                 onFinish = { gender, bodyShape ->
-                    onOnboardingFinish(gender, bodyShape)
+                    scope.launch {
+                        try {
+                            onOnboardingFinish(gender, bodyShape)
 
-                    navController.navigate(Screen.Home.route) {
-                        popUpTo(Screen.Onboarding.route) {
-                            inclusive = true
+                            navController.navigate(Screen.Home.route) {
+                                popUpTo(Screen.Onboarding.route) {
+                                    inclusive = true
+                                }
+                                launchSingleTop = true
+                            }
+                        } catch (e: Exception) {
+                            e.printStackTrace()
                         }
                     }
                 }
@@ -418,11 +427,18 @@ fun MystiqNavHost(
         }
 
         // Body Shape
+
         composable(Screen.BodyShape.route) {
             BodyShapeRoute(
                 onDone = { bodyShape ->
-                    onOnboardingFinish("", bodyShape)
-                    navController.popBackStack()
+                    scope.launch {
+                        try {
+                            onOnboardingFinish("", bodyShape)
+                            navController.popBackStack()
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    }
                 }
             )
         }
